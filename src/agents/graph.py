@@ -1,77 +1,165 @@
-import sys
 import os
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
-# ROOT PATH FIX: Ensures sibling directories like 'workflows' are accessible
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from langgraph.graph import StateGraph, END
+from langchain_core.messages import HumanMessage
 
-from langgraph.graph import StateGraph, END, START
-from workflows.state import AgentState
-from agents.router import routing_logic
-from agents.researcher import researcher_node
-from agents.auditor import auditor_node
-from agents.tavily_search import web_search_node
+from src.agents.rewriter import RewriterAgent
+from src.agents.researcher import ResearcherAgent
+from src.agents.auditor import verify_safety
+from src.agents.tavily_search import web_search_node
+from src.agents.router import routing_logic
+from src.workflows.state import AgentState
 
-from langchain_qdrant import QdrantVectorStore
-from langchain_openai import OpenAIEmbeddings
 
-# -------------------------
-# 1. Resilient Knowledge Base Initialization
-# -------------------------
-def get_vectorstore():
-    """
-    Prevents Exit Code 3. If the connection fails, the app still boots
-    allowing you to debug via logs instead of the container just dying.
-    """
-    url = os.getenv("QDRANT_URL")
-    api_key = os.getenv("QDRANT_KEY")
-    
-    if not url or "qdrant.io" not in url:
-        print("⚠️ QDRANT_URL is not configured correctly.")
-        return None
+# ---------------------------------------------------------------------------
+# Graph Nodes
+# ---------------------------------------------------------------------------
 
-    try:
-        # Initializing here ensures port 6333 is respected for Cloud
-        vs = QdrantVectorStore.from_existing_collection(
-            embedding=OpenAIEmbeddings(),
-            collection_name="pubmed_docs", 
-            url=url,
-            api_key=api_key,
-        )
-        print("SUCCESS: Qdrant Handshake Completed")
-        return vs
-    except Exception as e:
-        print(f"❌ CONNECTION FAILED: Qdrant is unreachable: {e}")
-        return None
+def rewriter_node(state: AgentState) -> dict:
+    """Extract structured clinical data (intervention, creatinine, urine_output) from raw note."""
+    messages = state.get("messages", [])
+    note = ""
+    if messages:
+        last = messages[-1]
+        if isinstance(last, tuple):
+            note = last[1]
+        elif hasattr(last, "content"):
+            note = last.content
+        else:
+            note = str(last)
 
-# Global instance for nodes to utilize
-vectorstore = get_vectorstore()
+    data = RewriterAgent().normalize(note)
+    return {
+        "query": note,
+        "clean_query": data.get("intervention", ""),
+        "structured_data": data,
+        "audit_result": {},
+        "needs_web_search": False,
+    }
 
-# -------------------------
-# 2. Initialize the State Machine
-# -------------------------
+
+def researcher_node(state: AgentState) -> dict:
+    """Fetch clinical evidence from Qdrant (or fallback mock data)."""
+    structured_data = state.get("structured_data", {})
+    evidence = ResearcherAgent().fetch_evidence(structured_data)
+    return {
+        "context": evidence,
+        "evidence_text": str(evidence),
+    }
+
+
+def auditor_node(state: AgentState) -> dict:
+    """Run 3-gate safety verification: Medical Veto → Financial Veto → AI NLI."""
+    structured_data = state.get("structured_data", {})
+    evidence = state.get("context", [])
+    intervention = structured_data.get("intervention", state.get("clean_query", ""))
+
+    status, reason = verify_safety(intervention, evidence, structured_data)
+
+    # Faithfulness: veto decisions are always high-confidence; PASS needs evidence
+    if status != "PASS":
+        faithfulness = 1.0
+    elif evidence:
+        faithfulness = 0.85
+    else:
+        faithfulness = 0.0
+
+    needs_web = not evidence or (status == "PASS" and faithfulness < 0.5)
+
+    return {
+        "audit_status": status,
+        "needs_web_search": needs_web,
+        "audit_result": {
+            "structured_data": structured_data,
+            "verdict": "FAIL" if status != "PASS" else "PASS",
+            "status": status,
+            "reason": reason,
+            "faithfulness_score": faithfulness,
+            "issues": [reason] if status != "PASS" else [],
+        },
+    }
+
+
+def retry_local_node(state: AgentState) -> dict:
+    """Increment retry counter so the researcher runs a refined search."""
+    return {"retry_count": state.get("retry_count", 0) + 1}
+
+
+def finalize_node(state: AgentState) -> dict:
+    """Package the final audit result, folding in any Tavily web evidence."""
+    messages = state.get("messages", [])
+    web_result = None
+    for msg in reversed(messages):
+        if hasattr(msg, "tool_call_id") and msg.tool_call_id == "web_search":
+            web_result = msg.content
+            break
+
+    audit = state.get("audit_result", {})
+    if web_result and audit.get("faithfulness_score", 0) < 0.8:
+        audit["web_evidence"] = web_result[:500]  # truncate for readability
+        if not audit.get("reason"):
+            audit["reason"] = "Verified via web research"
+        if audit.get("faithfulness_score", 0) == 0.0:
+            audit["faithfulness_score"] = 0.6
+
+    return {
+        "audit_result": audit,
+        "audit_status": audit.get("status", "UNKNOWN"),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Build & Compile Graph
+# ---------------------------------------------------------------------------
+
 workflow = StateGraph(AgentState)
 
-# Define nodes
-workflow.add_node("local_research", researcher_node) 
+workflow.add_node("rewriter", rewriter_node)
+workflow.add_node("researcher", researcher_node)
 workflow.add_node("auditor", auditor_node)
-workflow.add_node("web_research", web_search_node)
-workflow.add_node("increment_retry", lambda state: {"retry_count": state.get("retry_count", 0) + 1})
+workflow.add_node("tavily_search", web_search_node)
+workflow.add_node("retry_local", retry_local_node)
+workflow.add_node("finalize", finalize_node)
 
-# Build the flow logic
-workflow.add_edge(START, "local_research")
-workflow.add_edge("local_research", "auditor")
-
+workflow.set_entry_point("rewriter")
+workflow.add_edge("rewriter", "researcher")
+workflow.add_edge("researcher", "auditor")
 workflow.add_conditional_edges(
     "auditor",
     routing_logic,
     {
-        "retry_research": "increment_retry",
-        "tavily_search": "web_research",
-        "finalize": END
-    }
+        "finalize": "finalize",
+        "retry_local": "retry_local",
+        "tavily_search": "tavily_search",
+    },
 )
+workflow.add_edge("retry_local", "researcher")
+workflow.add_edge("tavily_search", "finalize")
+workflow.add_edge("finalize", END)
 
-workflow.add_edge("increment_retry", "local_research")
-workflow.add_edge("web_research", "auditor")
-
+# This is what main.py imports
 app = workflow.compile()
+
+
+# ---------------------------------------------------------------------------
+# Sync convenience wrapper (used in tests / __main__)
+# ---------------------------------------------------------------------------
+
+def run_factguard(note: str) -> dict:
+    result = app.invoke({
+        "messages": [HumanMessage(content=note)],
+        "retry_count": 0,
+    })
+    return {
+        "status": result.get("audit_status", "UNKNOWN"),
+        "reason": result.get("audit_result", {}).get("reason", "No reason provided"),
+    }
+
+
+if __name__ == "__main__":
+    test_note = "Patient creatinine is 4.2. Order CT scan with contrast dye."
+    result = run_factguard(test_note)
+    print(f"\n FACTGUARD STATUS: {result['status']}")
+    print(f"REASON: {result['reason']}")

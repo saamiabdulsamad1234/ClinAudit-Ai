@@ -1,4 +1,12 @@
 .env
 __pycache__/
 .venv/
-*.pyc.env
+*.pyc
+*.pyo
+.DS_Store
+*.egg-info/
+qdrant_data/
+qdrant_storage/
+bquxjob_*.json
+mimic_data.jsonl.json
+service-account-key.json

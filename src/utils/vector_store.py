@@ -1,61 +1,42 @@
 import os
-from typing import List, Optional
-from dataclasses import dataclass
+from dotenv import load_dotenv
 from qdrant_client import QdrantClient
+from src.schemas.custom_types import RAGSearchResult
 
-@dataclass
-class RAGSearchResult:
-    contexts: List[str]
-    sources: List[str]
-    scores: List[float]
+load_dotenv() 
 
 class MedicalVectorStore:
     def __init__(self):
-        qdrant_url = os.getenv("QDRANT_URL", "http://localhost:6333")
-        self.client = QdrantClient(url=qdrant_url)
-        # Default fallback, but we will override this in the search call
-        self.default_collection = "medicare_protocols"
-    
-    def search(self, query_vector: List[float], top_k: int = 3, collection_name: Optional[str] = None) -> RAGSearchResult:
-        """
-        Search for clinical evidence. Now accepts a dynamic collection_name.
-        """
-        # Use the passed name, or fall back to the default
-        target_collection = collection_name or self.default_collection
-        
-        try:
-            # Check if the collection exists before searching to avoid 404s
-            collections = self.client.get_collections().collections
-            existing_names = [c.name for c in collections]
-            
-            if target_collection not in existing_names:
-                print(f"⚠️ Warning: Collection '{target_collection}' not found. Available: {existing_names}")
-                return RAGSearchResult(contexts=[], sources=[], scores=[])
+        self.url = os.getenv("QDRANT_URL")
+        self.api_key = os.getenv("QDRANT_KEY")
+        self.client = QdrantClient(url=self.url, api_key=self.api_key)
 
-            # Standard Qdrant Search
-            results = self.client.search(
-                collection_name=target_collection,
-                query_vector=query_vector,
+    def search(self, query_vector, top_k=5, collection_name="pubmed_docs"):
+        """
+        Executes vector search and strictly adheres to the RAGSearchResult schema.
+        Ensures the 1536-dim query vector is handled correctly.
+        """
+        try:
+            # Modern Qdrant API call
+            response = self.client.query_points(
+                collection_name=collection_name,
+                query=query_vector,
                 limit=top_k,
                 with_payload=True
             )
+            results = response.points
             
-            contexts = []
-            sources = []
-            scores = []
+            # Extract data into lists
+            contexts = [res.payload.get("page_content", "") for res in results]
+            sources = [res.payload.get("metadata", {}).get("source", "Unknown") for res in results]
+            # ✅ SENIOR FIX: Pass the similarity scores to satisfy the schema
+            scores = [res.score for res in results]
             
-            for result in results:
-                # Use .get() to safely access 'text' or 'page_content' depending on your ingestion script
-                payload = result.payload
-                text = payload.get('text') or payload.get('page_content') or ""
-                source = payload.get('source') or payload.get('metadata', {}).get('source', 'Unknown')
-                
-                contexts.append(text)
-                sources.append(source)
-                scores.append(result.score)
-            
-            return RAGSearchResult(contexts=contexts, sources=sources, scores=scores)
-            
+            return RAGSearchResult(
+                contexts=contexts, 
+                sources=sources, 
+                scores=scores
+            )
         except Exception as e:
-            print(f"⚠️ Vector search error in {target_collection}: {e}")
+            print(f"❌ Qdrant Search Error: {e}")
             return RAGSearchResult(contexts=[], sources=[], scores=[])

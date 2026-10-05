@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClinAudit</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e3e2dd;
+    --ok: #2f7d4f; --ok-bg: #e8f3ec; --bad: #b3261e; --bad-bg: #fbe9e7; --warn: #8a5a00; --warn-bg: #fdf3dc;
+    --accent: #1f4e79;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141413; --panel: #1d1d1b; --ink: #ecebe6; --muted: #a09f99; --line: #33332f;
+      --ok: #7fcf9b; --ok-bg: #1d2e23; --bad: #f2a29b; --bad-bg: #3a1f1c; --warn: #f0c46a; --warn-bg: #3a301a; --accent: #8db8e0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  textarea, input { width: 100%; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  textarea { min-height: 220px; resize: vertical; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 22px; }
+  button { border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; background: var(--accent); color: var(--bg); }
+  button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  select { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 9px; }
+  .key { max-width: 220px; }
+  .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); }
+  .claim { background: var(--panel); border: 1px solid var(--line); border-left-width: 4px; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .claim.SUPPORTED { border-left-color: var(--ok); }
+  .claim.CONTRADICTED { border-left-color: var(--bad); }
+  .claim.UNSUPPORTED { border-left-color: var(--warn); }
+  .badge { font-size: 11px; font-weight: 700; letter-spacing: .05em; padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+  .SUPPORTED .badge { color: var(--ok); background: var(--ok-bg); }
+  .CONTRADICTED .badge { color: var(--bad); background: var(--bad-bg); }
+  .UNSUPPORTED .badge { color: var(--warn); background: var(--warn-bg); }
+  .reason { margin: 8px 0 0; font-size: 14px; }
+  .code { font: 12px ui-monospace, monospace; color: var(--muted); }
+  blockquote { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--line); color: var(--muted); font-size: 13px; }
+  .err { color: var(--bad); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ClinAudit</h1>
+  <p class="sub">Checks each sentence of an AI-generated note against the source record and flags what is contradicted or unsupported.</p>
+  <div class="grid">
+    <div><label for="source">Source record</label><textarea id="source" spellcheck="false"></textarea></div>
+    <div><label for="note">Generated note</label><textarea id="note" spellcheck="false"></textarea></div>
+  </div>
+  <div class="bar">
+    <button id="run">Audit note</button>
+    <button class="ghost" id="sample">Load example</button>
+    <select id="backend" aria-label="Backend"><option value="">default backend</option><option>rules</option><option>nli</option><option>llm</option></select>
+    <input class="key" id="key" type="password" placeholder="API key (if required)" autocomplete="off">
+  </div>
+  <div id="out"></div>
+  <p class="note">Research prototype. Flags are prompts for human review, not clinical decisions. Do not paste real patient data into a deployment you do not control.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SAMPLE_SOURCE = `HPI: 72-year-old woman with 3 days of productive cough and fever. She denies chest pain or hemoptysis.
+Vitals: HR 112, BP 98/62, RR 24, Temp 38.9 C, SpO2 91% on room air.
+Labs: WBC 15.2, creatinine 1.4 mg/dL (baseline 0.9), lactate 2.8.
+Imaging: Chest x-ray shows right lower lobe consolidation. Possible small pleural effusion.
+Medications: ceftriaxone 1 g IV daily, azithromycin 500 mg PO daily. Metformin held.`;
+const SAMPLE_NOTE = `72 yo F with cough and fever, found to have right lower lobe consolidation.
+Creatinine 4.1 mg/dL on admission.
+She reports chest pain.
+Pleural effusion was confirmed.
+Metformin was continued.
+Started on ceftriaxone 2 g daily and azithromycin 500 mg.
+HR 112 and SpO2 91% on room air.`;
+
+$("sample").onclick = () => { $("source").value = SAMPLE_SOURCE; $("note").value = SAMPLE_NOTE; };
+
+$("run").onclick = async () => {
+  const out = $("out");
+  out.innerHTML = "<p class='sub'>Auditing…</p>";
+  const body = { source: $("source").value, note: $("note").value };
+  if ($("backend").value) body.backend = $("backend").value;
+  const headers = { "Content-Type": "application/json" };
+  if ($("key").value) headers["X-API-Key"] = $("key").value;
+  try {
+    const r = await fetch("/v1/audit", { method: "POST", headers, body: JSON.stringify(body) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+    render(data);
+  } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+};
+
+function render(d) {
+  const s = d.summary;
+  let html = `<div class="summary">
+    <span class="chip">${s.claims} claims</span>
+    <span class="chip">${s.contradicted} contradicted</span>
+    <span class="chip">${s.unsupported} unsupported</span>
+    <span class="chip">${s.supported} supported</span>
+    <span class="chip">${esc(d.backend)} · ${d.latency_ms} ms</span></div>`;
+  for (const c of d.claims) {
+    html += `<div class="claim ${c.label}"><span class="badge">${c.label}</span>${esc(c.text)}`;
+    for (const r of c.reasons) {
+      html += `<p class="reason"><span class="code">${esc(r.code)}</span> ${esc(r.message)}</p>`;
+      for (const sp of r.source) html += `<blockquote>${esc(sp.text)}</blockquote>`;
+    }
+    if (c.label === "SUPPORTED" && c.evidence.length) html += `<blockquote>${esc(c.evidence[0].text)}</blockquote>`;
+    html += `</div>`;
+  }
+  $("out").innerHTML = html;
+}
+</script>
+</body>
+</html>

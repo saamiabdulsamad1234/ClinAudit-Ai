@@ -1,19 +1,17 @@
-# Stage 1: Build dependencies
-FROM python:3.11-slim as builder
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --user --no-cache-dir -r requirements.txt
+FROM python:3.12-slim AS build
+WORKDIR /src
+COPY pyproject.toml README.md LICENSE.md ./
+COPY clinaudit ./clinaudit
+RUN pip install --no-cache-dir --upgrade pip build && python -m build --wheel --outdir /dist
 
-# Stage 2: Final Lean Image
-FROM python:3.11-slim
-WORKDIR /app
-# Copy only the installed packages from builder
-COPY --from=builder /root/.local /root/.local
-COPY . .
-
-ENV PATH=/root/.local/bin:$PATH
-# Ensure logs are sent straight to terminal (CloudWatch)
-ENV PYTHONUNBUFFERED=1 
-
-EXPOSE 8001
-CMD ["gunicorn", "-k", "uvicorn.workers.UvicornWorker", "--bind", "0.0.0.0:8001", "run:app", "--workers", "1"]
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+RUN useradd --create-home --uid 10001 app
+COPY --from=build /dist/*.whl /tmp/
+RUN pip install /tmp/*.whl && rm /tmp/*.whl
+USER app
+WORKDIR /home/app
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+  CMD python -c "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8000/health').status != 200)"
+CMD ["uvicorn", "clinaudit.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--proxy-headers"]

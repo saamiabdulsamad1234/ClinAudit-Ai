@@ -1,25 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "factguard-ai"
-version = "0.1.0"
-requires-python = ">=3.14"
+name = "clinaudit"
+version = "2.0.0"
+description = "Flag contradicted and unsupported statements in AI-generated clinical notes."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE.md" }
+authors = [{ name = "Saami Abdul Samad" }]
 dependencies = [
-    "fastapi[standard]>=0.127.0",
-    "inngest>=0.5.13",
-    "langchain-community>=0.4.1",
-    "langchain-openai>=1.1.6",
-    "langchain-tavily>=0.2.15",
-    "langgraph>=1.0.5",
-    "limits>=5.6.0",
-    "llama-index>=0.14.10",
-    "llama-index-core>=0.14.10",
-    "llama-index-readers-file>=0.5.5",
-    "openai>=2.14.0",
-    "pydantic>=2.12.5",
-    "python-dotenv>=1.2.1",
-    "qdrant-client>=1.16.2",
-    "slowapi>=0.1.9",
-    "streamlit>=1.52.2",
-    "tavily-python>=0.7.17",
-    "typing-extensions>=4.15.0",
-    "uvicorn>=0.40.0",
+    "fastapi>=0.110,<1",
+    "uvicorn[standard]>=0.29",
+    "pydantic>=2.6,<3",
+    "pydantic-settings>=2.2,<3",
+    "httpx>=0.27,<1",
+    "prometheus-client>=0.20",
 ]
+
+[project.optional-dependencies]
+nli = ["torch>=2.2", "transformers>=4.40", "sentencepiece>=0.2", "protobuf>=4"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+clinaudit = "clinaudit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["clinaudit*"]
+
+[tool.setuptools.package-data]
+clinaudit = ["static/*.html"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"clinaudit/lexicon.py" = ["E501", "SIM905"]
+"clinaudit/eval/generate.py" = ["E501", "SIM108"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning:fastapi.testclient", "ignore:Using `httpx`"]

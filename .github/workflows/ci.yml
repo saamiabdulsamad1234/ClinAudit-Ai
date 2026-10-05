@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+      - name: Benchmark
+        run: clinaudit eval --out results
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: benchmark-results
+          path: results/
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t clinaudit:ci .
+      - name: Smoke test container
+        run: |
+          docker run -d --name ca -p 8000:8000 clinaudit:ci
+          for i in $(seq 1 20); do curl -fsS localhost:8000/health && break; sleep 1; done
+          curl -fsS -X POST localhost:8000/v1/audit -H 'Content-Type: application/json' \
+            -d '{"source":"Creatinine 1.4 mg/dL.","note":"Creatinine was 4.1."}' | grep -q CONTRADICTED

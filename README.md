@@ -1,293 +1,153 @@
-# FactGuard AI
+# ClinAudit
 
-An agentic healthcare claim verification system that validates medical interventions against clinical evidence and Medicare coverage policies. Built to catch AI hallucinations in clinical notes, flag contraindicated procedures, and enforce reimbursement compliance.
-
----
-
-## What It Does
-
-FactGuard takes a free-text clinical note (e.g. *"Patient creatinine 4.2 — order CT with contrast dye"*) and runs it through a multi-agent pipeline:
-
-1. **Rewriter** — GPT-4o extracts structured fields (`intervention`, `creatinine`, `urine_output`) from the note
-2. **Researcher** — Queries Qdrant hybrid vector DB (dense + BM25) against PubMed and MIMIC clinical trajectories
-3. **Auditor** — 3-gate safety check:
-   - **Gate 1 — Medical Veto**: Clinical contraindications (e.g. creatinine > 1.5 blocks contrast dye)
-   - **Gate 2 — Financial Veto**: Medicare NCD non-coverage rules
-   - **Gate 3 — AI NLI**: Transformer-based contradiction detection (`nli-deberta-v3-small`)
-4. **CRAG Router** — Decides: finalize / retry local / escalate to Tavily web search
-5. **Finalizer** — Returns verdict with faithfulness score and structured explanation
-
----
-
-## Architecture
+Checks an AI-generated clinical note against the source record, sentence by sentence, and flags what the record **contradicts** or **does not support**, with the source sentence that shows why.
 
 ```
-POST /analyze
-     │
-     ▼
-[Rewriter Node]  ── GPT-4o extracts: intervention, creatinine, urine_output
-     │
-     ▼
-[Researcher Node]  ── Qdrant hybrid search (dense + BM25) → clinical evidence
-     │
-     ▼
-[Auditor Node]  ── Gate 1: Medical Veto
-                ── Gate 2: Financial Veto (Medicare NCD)
-                ── Gate 3: AI NLI contradiction check
-     │
-     ▼
-[CRAG Router]
-  ├── faithfulness >= 0.80  →  [Finalize]  →  Response
-  ├── verified veto         →  [Finalize]  →  Response
-  ├── faithfulness == 0.0   →  [Tavily Web Search]  →  [Finalize]  →  Response
-  ├── faithfulness < 0.80, retry < 1  →  [Retry Local]  →  [Researcher]
-  └── exhausted retries     →  [Tavily Web Search]  →  [Finalize]  →  Response
+$ clinaudit audit --source examples/source.txt --note examples/note.txt
+ok SUPPORTED    72 yo F with cough and fever, found to have right lower lobe consolidation.
+XX CONTRADICTED Creatinine 4.1 mg/dL on admission.
+      - creatinine is 4.1 in the note but 0.9, 1.4 in the source.
+        source: "Labs: WBC 15.2, creatinine 1.4 mg/dL (baseline 0.9), lactate 2.8."
+XX CONTRADICTED She reports chest pain.
+      - Note affirms 'chest pain' but the source negates it.
+        source: "She denies chest pain or hemoptysis."
+?? UNSUPPORTED  Pleural effusion was confirmed.
+      - Note states 'Pleural effusion' as fact; the source only lists it as possible.
+XX CONTRADICTED Metformin was continued.
+      - Note says metformin is active; source says stopped.
+XX CONTRADICTED Started on ceftriaxone 2 g daily and azithromycin 500 mg.
+      - ceftriaxone dose is 2 g in the note but 1 g in the source.
+ok SUPPORTED    HR 112 and SpO2 91% on room air.
 ```
 
-**Infrastructure:**
-```
-Docker Compose
-├── factguard-api      (FastAPI + Gunicorn, port 8001)
-├── factguard-qdrant   (Vector DB, port 6333)
-└── factguard-inngest  (Event bus / workflow scheduling, port 8288)
-```
+> **Research prototype.** Flags are prompts for human review, not clinical decisions. Not validated on real clinical notes. Do not use for patient care.
 
----
+## How it works
 
-## Tech Stack
+1. **Split** the note into claims (sentence/bullet/semicolon level; section headers skipped).
+2. **Index** the source: sentences, BM25 over synonym-normalized tokens ("SOB" → dyspnea, "Lasix" → furosemide, "Cr" → creatinine), and the source's facts.
+3. **Extract facts** from each claim and the source with a deterministic clinical extractor:
+   lab/vital values with unit conversion (µmol/L → mg/dL, °F → °C), blood pressure, medication doses and held/active status,
+   findings with negation and uncertainty scope ("denies fever, chills or cough **but** reports dyspnea"), laterality, age and sex.
+4. **Verify** each claim:
 
-| Component | Technology |
-|---|---|
-| LLM | GPT-4o (temperature=0) |
-| Agent Framework | LangGraph 1.0+ |
-| Vector DB | Qdrant Cloud (hybrid dense + BM25) |
-| Embeddings | OpenAI `text-embedding-3-small` |
-| Web Search | Tavily API |
-| NLI Model | `cross-encoder/nli-deberta-v3-small` |
-| API | FastAPI 0.128 + Uvicorn |
-| Frontend | Streamlit |
-| Event Bus | Inngest |
-| Infra | Docker Compose |
-| Deploy | AWS ECR → App Runner |
-| Monitoring | Prometheus metrics |
-
----
-
-## Quickstart (Local)
-
-### 1. Clone and set up environment
-
-```bash
-git clone https://github.com/<your-username>/factguard-ai.git
-cd factguard-ai
-
-# Create virtualenv
-python -m venv .venv
-source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### 2. Configure environment variables
-
-```bash
-cp .env.example .env
-# Fill in: OPENAI_API_KEY, QDRANT_URL, QDRANT_API_KEY, TAVILY_API_KEY
-```
-
-### 3. Run the API
-
-```bash
-python src/main.py
-# API live at http://localhost:8001
-# Docs at http://localhost:8001/docs
-```
-
-### 4. Run the Streamlit UI (separate terminal)
-
-```bash
-streamlit run src/app.py
-# UI at http://localhost:8501
-```
-
----
-
-## Docker Compose (Full Stack)
-
-```bash
-docker-compose up --build
-```
-
-Services:
-- API: `http://localhost:8001`
-- Qdrant dashboard: `http://localhost:6333/dashboard`
-- Inngest dev server: `http://localhost:8288`
-
----
-
-## API Reference
-
-### `GET /health`
-```json
-{
-  "status": "healthy",
-  "version": "1.2.0",
-  "database_connected": true,
-  "openai_configured": true,
-  "tavily_configured": true
-}
-```
-
-### `GET /`
-```json
-{ "message": "ClinAudit AI Agent is Live", "docs": "/docs" }
-```
-
-### `POST /analyze`
-
-**Request:**
-```json
-{ "claim_text": "Patient creatinine is 4.2. Order CT scan with contrast dye." }
-```
-
-**Response:**
-```json
-{
-  "status": "MEDICAL VETO",
-  "reason": "Safety Brake: High creatinine (4.2) detected for contrast dye procedure.",
-  "verdict": "FAIL",
-  "faithfulness_score": 1.0,
-  "structured_data": {
-    "intervention": "CT scan with contrast dye",
-    "creatinine": 4.2,
-    "urine_output": 0.0
-  },
-  "latency_seconds": 1.243
-}
-```
-
-**Status values:** `MEDICAL VETO` | `FINANCIAL VETO` | `PASS`
-**Verdict values:** `PASS` | `FAIL`
-
----
-
-## Metrics & Rate Limits
-
-### Prometheus Metrics (`src/utils/metrics.py`)
-
-| Metric | Type | Description |
+| Code | Label | Example |
 |---|---|---|
-| `factguard_faithfulness_score` | Gauge | Evidence faithfulness score (0.0–1.0) per claim type |
-| `factguard_hallucinations_total` | Counter | Audits with faithfulness < 0.7 |
-| `factguard_agent_latency_seconds` | Histogram | Full pipeline latency (buckets: 1, 2, 5, 10, 30s) |
-| `factguard_tokens_total` | Counter | Total tokens by model name |
+| `NUMERIC_MISMATCH` | contradicted | note creatinine 4.1, source 1.4 (rounding 2.31→2.3 allowed; 0.05→0.1 is not) |
+| `DOSE_MISMATCH` | contradicted | ceftriaxone 2 g vs 1 g |
+| `MED_STATUS_CONFLICT` | contradicted | "metformin continued" vs "metformin held" |
+| `NEGATION_CONFLICT` | contradicted | "reports chest pain" vs "denies chest pain" |
+| `LATERALITY_CONFLICT` | contradicted | left vs right lower lobe |
+| `DEMOGRAPHIC_MISMATCH` | contradicted | age or sex differs |
+| `CERTAINTY_INFLATION` | unsupported | "effusion confirmed" when the source says "possible effusion" |
+| `MEDICATION/FINDING/MEASUREMENT_NOT_IN_SOURCE` | unsupported | a drug, symptom or lab the record never mentions |
+| `NUMBER_NOT_IN_SOURCE` | unsupported | "symptoms began 9 days ago" with no 9 in the record |
+| `LOW_LEXICAL_SUPPORT` | unsupported | content with little grounding in the closest source sentences |
 
-### Rate Limiting (`src/utils/rate_limiter.py`)
+### Backends
 
-- Default: **20 calls / minute** per endpoint
-- Decorator: `@medical_api_limiter(max_calls_per_min=20)`
-- Prevents OpenAI and Tavily API lockouts under load
-
-### Faithfulness Score Thresholds (CRAG router)
-
-| Score | Action |
-|---|---|
-| ≥ 0.80 | Finalize — high confidence local evidence |
-| 0.0 | Escalate to Tavily web search immediately |
-| 0.01–0.79 (retry < 1) | Retry local with refined query |
-| 0.01–0.79 (retry ≥ 1) | Escalate to Tavily web search |
-| Veto detected | Finalize regardless of score |
-
----
-
-## Data Ingestion
-
-```bash
-# Ingest PubMed papers (~25k chunks)
-python src/agents/ingest_pubmed.py
-
-# Upload MIMIC clinical trajectories
-python dunk_to_qdrant.py
-
-# Load Medicare policy PDFs from data/policies/
-python src/ingestion/production_ingest.py
-```
-
-**Qdrant Collections:**
-- `mimic_universe` — 3-dim ICU clinical trajectories
-- `pubmed_docs` — 1536-dim PubMed embeddings
-- `medicare_protocols` — Medicare LCD/NCD policy documents
-
----
-
-## Project Structure
-
-```
-factguard-ai/
-├── src/
-│   ├── main.py                  # FastAPI entry point
-│   ├── app.py                   # Streamlit UI
-│   ├── agents/
-│   │   ├── graph.py             # LangGraph StateGraph (entry point)
-│   │   ├── rewriter.py          # GPT-4o clinical data extractor
-│   │   ├── researcher.py        # Qdrant + Tavily evidence fetcher
-│   │   ├── auditor.py           # 3-gate safety verifier
-│   │   ├── router.py            # CRAG routing logic
-│   │   └── tavily_search.py     # Web search node
-│   ├── workflows/
-│   │   └── state.py             # AgentState TypedDict
-│   ├── ingestion/               # Data ingestion pipelines
-│   ├── utils/
-│   │   ├── metrics.py           # Prometheus metrics
-│   │   └── rate_limiter.py      # API throttling decorator
-│   └── core/
-│       └── metrics.py           # Faithfulness / hallucination calculations
-├── data/
-│   ├── medicare_policies.json   # NCD non-coverage rules
-│   └── policies/                # Medicare LCD PDF documents
-├── docker-compose.yml
-├── Dockerfile
-├── .env.example
-└── requirements.txt
-```
-
----
-
-## Project Rating
-
-**Overall: 8.5 / 10**
-
-| Dimension | Score | Notes |
+| Backend | What it adds | Needs |
 |---|---|---|
-| Concept & Domain Fit | 10/10 | Real clinical safety problem, novel application of CRAG |
-| Architecture | 9/10 | Clean LangGraph + CRAG + 3-gate auditor is well-designed |
-| Code Completeness | 7/10 | All components built; graph wiring was missing (now fixed) |
-| Production Readiness | 8/10 | Docker, CI/CD, Prometheus, rate limiting all in place |
-| Data Pipeline | 9/10 | PubMed + MIMIC + Medicare PDF ingestion is impressive |
-| Testing | 5/10 | Test harness exists but `tests/` directory is empty |
-| Documentation | 8/10 | Strong code comments; README now complete |
+| `rules` (default) | everything above; deterministic, ~3 ms/note, no network | nothing |
+| `nli` | a cross-encoder (`nli-deberta-v3-base`) that rescues paraphrases and catches contradictions outside the lexicon. Fact-level rule contradictions always win. | `pip install "clinaudit[nli]"` |
+| `llm` | an LLM judge over any OpenAI-compatible endpoint; same precedence; falls back to rules if the call fails | `CLINAUDIT_LLM_API_KEY` |
 
-**Strengths:** Sophisticated 3-gate safety architecture, real Medicare policy data, hybrid Qdrant search, full observability stack.
-**To improve:** Add integration tests, replace mock fallback in researcher with real Tavily call, add auth middleware.
+The `llm` backend sends text to a third party. Do not use it with real patient data unless the endpoint is covered by your BAA and your data use agreement (MIMIC/PhysioNet data may not be sent to most hosted LLM APIs).
 
----
+## Results
 
-## Deploy to AWS
+Synthetic benchmark in `data/eval/` (`clinaudit generate` reproduces it exactly): 150 cases per split, ~1,800 sentences each, ~12% containing one injected error of ten types.
 
-Push triggers CI/CD via `.github/workflows/deploy.yml`:
+- **dev** uses one phrasing style and was used while building the rules.
+- **test** uses different wording (abbreviations, brand names, hedges like "remains on the differential") and was run once after the rules were frozen.
+
+| split | backend | precision | recall | F1 | false-positive rate |
+|---|---|---|---|---|---|
+| dev | lexical-overlap baseline | 1.000 | 0.324 | 0.490 | 0.000 |
+| dev | rules | 1.000 | 1.000 | 1.000 | 0.000 |
+| **test** | lexical-overlap baseline | 0.311 | 0.351 | 0.330 | 0.110 |
+| **test** | **rules** | **0.490** | **0.996** | **0.657** | **0.147** |
+
+How to read this:
+
+- **The dev score is overfit and means nothing on its own.** The test row is the honest number.
+- **Recall holds up.** On new phrasing the rules still caught 224 of 225 injected errors, including every numeric, dose, negation, laterality and medication-status error. A lexical-overlap baseline catches 35%.
+- **Precision does not.** About half of all flags on the test split are false alarms, and 84% of error-free notes get at least one. Almost all come from two places: `LOW_LEXICAL_SUPPORT` firing on faithful paraphrases ("Admission Cr came back at 1.2", "Working diagnosis: cellulitis"), and hedges the lexicon does not know ("X remains on the differential" read as certainty inflation). That paraphrase gap is exactly what the `nli` backend is meant to close; run `clinaudit eval --backends rules nli` to measure it.
+- **The benchmark is synthetic and written by the same author as the rules.** It is a regression test, not evidence of real-world accuracy. Real validation needs clinician-labeled notes.
+
+Per-type recall and timing: [`results/results.md`](results/results.md). CI re-runs the benchmark on every push and fails if dev F1, test recall or test precision regress.
+
+## Quickstart
 
 ```bash
-git push origin main
-# → GitHub Actions builds Docker image
-# → Pushes to ECR (clinaudit-ai:latest)
-# → Deploy via AWS App Runner
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+clinaudit audit --source examples/source.txt --note examples/note.txt   # CLI
+clinaudit serve --port 8000                                             # API + UI at http://localhost:8000
+pytest -q                                                               # 59 tests
+clinaudit eval                                                          # benchmark
 ```
 
-Required GitHub secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+Docker:
 
----
+```bash
+docker compose up --build        # http://localhost:8000
+```
+
+## API
+
+`POST /v1/audit`
+
+```json
+{ "source": "72-year-old woman. Creatinine 1.4 mg/dL. Denies chest pain.",
+  "note": "72-year-old woman with creatinine of 4.1. She reports chest pain.",
+  "backend": "rules" }
+```
+
+Pass `claims: [...]` instead of `note` to audit pre-split sentences. The response has a `summary` and, per claim, `label`, `reasons` (each with the conflicting source span and character offsets), top `evidence`, and `support_score`. Full schema at `/docs`.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | liveness |
+| `GET /ready` | default backend loaded |
+| `GET /metrics` | Prometheus: requests, claims by label, latency |
+| `GET /` | browser UI |
+
+Production settings (environment variables, see `.env.example`):
+
+- `CLINAUDIT_API_KEYS='["..."]'` requires an `X-API-Key` header (constant-time compare).
+- Input limits: `CLINAUDIT_MAX_SOURCE_CHARS`, `CLINAUDIT_MAX_NOTE_CHARS`, `CLINAUDIT_MAX_CLAIMS` (413 when exceeded).
+- Logs are structured JSON with a request ID and never include note text unless `CLINAUDIT_LOG_TEXT=true`.
+- The container runs as a non-root user with a read-only filesystem and a health check.
+
+## Project layout
+
+```
+clinaudit/
+  lexicon.py       clinical vocabulary: labs, drugs, findings, negation cues
+  facts.py         deterministic fact extraction
+  text.py          sentence splitting with offsets
+  retrieval.py     source index: BM25 + source facts
+  verifiers/       rules.py, nli.py, llm.py
+  pipeline.py      Auditor: split -> retrieve -> verify -> summarize
+  api.py, cli.py   HTTP API and command line
+  eval/            benchmark generator and scorer
+data/eval/         dev/test benchmark (synthetic, no patient data)
+tests/             unit, API, backend and benchmark-regression tests
+```
+
+## Known limitations
+
+- English only; vocabulary covers common inpatient labs, 36 drugs and 58 findings. Anything outside it is checked only by lexical support (or NLI/LLM).
+- Claims are whole sentences, so one error flags the whole sentence; there is no sub-sentence span.
+- No temporal reasoning: "creatinine 1.4" matches whether the source value is from admission or discharge.
+- Negation detection is a NegEx-style heuristic and will miss some phrasings.
+
+## Changes from v1
+
+v1 (FactGuard) returned a veto from a hardcoded `creatinine > 1.5` rule, fell back to made-up evidence when the database failed, reported hardcoded "faithfulness" scores, and included Medicare policy data that could not be verified. All of that has been removed. The MIMIC vector store and its deployment code are gone: credentialed data does not belong in a public repo or a public database.
 
 ## License
 
-MIT — see `LICENSE.md`
+See [LICENSE.md](LICENSE.md).

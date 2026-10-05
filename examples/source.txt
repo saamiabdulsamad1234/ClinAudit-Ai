@@ -1,0 +1,5 @@
+HPI: 72-year-old woman with 3 days of productive cough and fever. She denies chest pain or hemoptysis.
+Vitals: HR 112, BP 98/62, RR 24, Temp 38.9 C, SpO2 91% on room air.
+Labs: WBC 15.2, creatinine 1.4 mg/dL (baseline 0.9), lactate 2.8.
+Imaging: Chest x-ray shows right lower lobe consolidation. Possible small pleural effusion.
+Medications: ceftriaxone 1 g IV daily, azithromycin 500 mg PO daily. Metformin held.

@@ -75,6 +75,10 @@ How to read this:
 - **Precision does not.** About half of all flags on the test split are false alarms, and 84% of error-free notes get at least one. Almost all come from two places: `LOW_LEXICAL_SUPPORT` firing on faithful paraphrases ("Admission Cr came back at 1.2", "Working diagnosis: cellulitis"), and hedges the lexicon does not know ("X remains on the differential" read as certainty inflation). That paraphrase gap is exactly what the `nli` backend is meant to close; run `clinaudit eval --backends rules nli` to measure it.
 - **The benchmark is synthetic and written by the same author as the rules.** It is a regression test, not evidence of real-world accuracy. Real validation needs clinician-labeled notes.
 
+### Real clinical language (ACI-Bench)
+
+The synthetic numbers above overstate real performance. On 207 clinician-written notes from [ACI-Bench](https://github.com/wyim/aci-bench), audited against the doctor–patient conversation they were written from, the rules backend flags **30% of sentences**. A hand check of 40 random flags found 75% were false alarms, mainly paraphrase (15), numbers spoken as words ("one sixty nine over seventy four", 12) and negation answered across turns ("any redness?" / "no", which wrongly produces *contradictions*). Estimated false-alarm rate: about 22% of sentences. Details and fix priorities: [`results/aci_bench.md`](results/aci_bench.md). Reproduce with `clinaudit aci --download`.
+
 Per-type recall and timing: [`results/results.md`](results/results.md). CI re-runs the benchmark on every push and fails if dev F1, test recall or test precision regress.
 
 ## Quickstart

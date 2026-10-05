@@ -36,7 +36,7 @@
       "negation": 13,
       "numeric": 41
     },
-    "ms_per_note": 2.45
+    "ms_per_note": 2.71
   },
   {
     "split": "dev",
@@ -75,7 +75,7 @@
       "negation": 13,
       "numeric": 41
     },
-    "ms_per_note": 3.23
+    "ms_per_note": 2.37
   },
   {
     "split": "test",
@@ -114,7 +114,7 @@
       "negation": 13,
       "numeric": 43
     },
-    "ms_per_note": 2.33
+    "ms_per_note": 2.38
   },
   {
     "split": "test",
@@ -153,6 +153,6 @@
       "negation": 13,
       "numeric": 43
     },
-    "ms_per_note": 2.29
+    "ms_per_note": 2.38
   }
 ]

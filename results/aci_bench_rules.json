@@ -1,0 +1,1284 @@
+{
+  "dev (train)": {
+    "backend": "rules",
+    "notes": 67,
+    "sentences": 2695,
+    "flagged": 803,
+    "flag_rate": 0.298,
+    "contradicted_rate": 0.026,
+    "by_code": {
+      "LOW_LEXICAL_SUPPORT": 623,
+      "NUMBER_NOT_IN_SOURCE": 89,
+      "NEGATION_CONFLICT": 62,
+      "MEASUREMENT_NOT_IN_SOURCE": 52,
+      "FINDING_NOT_IN_SOURCE": 39,
+      "LATERALITY_CONFLICT": 7,
+      "DOSE_MISMATCH": 1
+    },
+    "by_section": {
+      "HISTORY OF PRESENT ILLNESS": {
+        "sentences": 581,
+        "flag_rate": 0.305
+      },
+      "ASSESSMENT AND PLAN": {
+        "sentences": 536,
+        "flag_rate": 0.358
+      },
+      "PHYSICAL EXAM": {
+        "sentences": 365,
+        "flag_rate": 0.129
+      },
+      "PLAN": {
+        "sentences": 276,
+        "flag_rate": 0.38
+      },
+      "REVIEW OF SYSTEMS": {
+        "sentences": 189,
+        "flag_rate": 0.524
+      },
+      "RESULTS": {
+        "sentences": 146,
+        "flag_rate": 0.288
+      },
+      "PHYSICAL EXAMINATION": {
+        "sentences": 99,
+        "flag_rate": 0.273
+      },
+      "ASSESSMENT": {
+        "sentences": 71,
+        "flag_rate": 0.099
+      },
+      "CHIEF COMPLAINT": {
+        "sentences": 62,
+        "flag_rate": 0.016
+      },
+      "VITALS": {
+        "sentences": 59,
+        "flag_rate": 0.729
+      },
+      "SOCIAL HISTORY": {
+        "sentences": 54,
+        "flag_rate": 0.315
+      },
+      "INSTRUCTIONS": {
+        "sentences": 44,
+        "flag_rate": 0.227
+      },
+      "PAST HISTORY": {
+        "sentences": 35,
+        "flag_rate": 0.086
+      },
+      "HPI": {
+        "sentences": 23,
+        "flag_rate": 0.13
+      },
+      "CURRENT MEDICATIONS": {
+        "sentences": 22,
+        "flag_rate": 0.227
+      },
+      "MEDICAL HISTORY": {
+        "sentences": 22,
+        "flag_rate": 0.227
+      },
+      "FAMILY HISTORY": {
+        "sentences": 21,
+        "flag_rate": 0.19
+      },
+      "MEDICATIONS": {
+        "sentences": 20,
+        "flag_rate": 0.2
+      }
+    },
+    "ms_per_note": 17.2,
+    "sample": [
+      {
+        "id": "train/D2N035",
+        "section": "VITALS",
+        "label": "UNSUPPORTED",
+        "text": "Heart Rate: 72 bpm",
+        "codes": [
+          "MEASUREMENT_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "heart rate 72 is not reported in the source."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N066",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Medical Reasoning: His most recent A1c was 7.1 and his blood sugar levels are typically between 120-140.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT",
+          "MEASUREMENT_NOT_IN_SOURCE",
+          "NUMBER_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "a1c 7.1 is not reported in the source.",
+          "The number 120 does not appear anywhere in the source.",
+          "The number 140 does not appear anywhere in the source.",
+          "Only 29% of the claim's content is found in the closest source text (missing: 120-140, between, glucose, reasoning, typically)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N038",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "however, he notes it has been longer than 15 years since his last usage.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT",
+          "NUMBER_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "The number 15 does not appear anywhere in the source.",
+          "Only 0% of the claim's content is found in the closest source text (missing: however, last, longer, since, usage)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N004",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "UNSUPPORTED",
+        "text": "Constitutional: Denies weight loss.",
+        "codes": [
+          "FINDING_NOT_IN_SOURCE",
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "'weight loss' is denied in the note but never discussed in the source.",
+          "Only 25% of the claim's content is found in the closest source text (missing: constitutional, deny, loss)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N024",
+        "section": "ASSESSMENT",
+        "label": "UNSUPPORTED",
+        "text": "Pamela Cook is a 36-year-old female who is status post bilateral reduction mammaplasty on 10/10/2020.",
+        "codes": [
+          "NUMBER_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "The number 2020 does not appear anywhere in the source."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N044",
+        "section": "RESULTS",
+        "label": "UNSUPPORTED",
+        "text": "X-ray of the bilateral knees are reviewed and reveal no fractures or osteoarthritis.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 14% of the claim's content is found in the closest source text (missing: bilateral, fractur, osteoarthriti, reveal, reviewed, x-ray)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N043",
+        "section": "VITALS",
+        "label": "UNSUPPORTED",
+        "text": "Heart Rate: 68 beats per minute.",
+        "codes": [
+          "MEASUREMENT_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "heart rate 68 is not reported in the source."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N036",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "I also recommended that he wear a wrist splint to provide increased support.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 43% of the claim's content is found in the closest source text (missing: increased, provide, recommended, support)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N067",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "I have advised her to avoid skiing or gymnastics at this time.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: advised, avoid, gymnastic)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N028",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "The patient\u2019s last physical was 4 months ago, and he confirms that he did have bloodwork that day.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: bloodwork, confirm, last)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N042",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "She rates her current pain as 4/10, her pain without medication as 6/10, and her pain with medication as 1/10.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 14% of the claim's content is found in the closest source text (missing: 1/10, 4/10, 6/10, current, medication, rat)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N032",
+        "section": "PHYSICAL EXAM",
+        "label": "UNSUPPORTED",
+        "text": "Sacroiliac joint exam: Bilateral sacroiliac joints are nontender to palpation.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: bilateral, exam, nontender, palpation)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N051",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "In terms of his heart disease, the patient sustained a heart attack in 2018 and underwent stent placement at the right coronary artery.",
+        "codes": [
+          "NUMBER_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "The number 2018 does not appear anywhere in the source."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N021",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Cushing\u2019s Syndrome has been ruled out.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: cushing, ruled)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N044",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "CONTRADICTED",
+        "text": "Skin: Denies redness.",
+        "codes": [
+          "NEGATION_CONFLICT"
+        ],
+        "reasons": [
+          "Note negates 'redness' but the source affirms it."
+        ],
+        "source": [
+          "Doctor: okay so have you noticed any redness or swelling in your knees",
+          "Doctor: okay great so let's go ahead and do a i just wan na take a look here i reviewed your vitals and overall they look good your blood pressure is one twenty over seventy your your heart rate is sixty and your respiratory rate is fourteen those are all phenomenal numbers as i listened to your heart it is at a regular and a slower rate but i do n't hear any extra sounds so there is no murmurs as we go through that now on musculoskeletal exam you have a normal gait i watched you you know kinda walk in here this morning your strength i just wan na check it when i go ahead and i want you to move your leg okay your muscle strength is is good you do have a three out of five for abduction of your legs bilaterally and that's you know kinda bringing your legs in the remainder of your muscle strength for your lower extremities is a five out of five now let me focus specifically on your knee examination i do n't see any redness or ecchymosis or warmth of the skin and those are big words you know i do n't see any bruising or or that redness there is no effusion that's just like a fluid underneath the knee i do n't appreciate that any at all you do seem to have some tenderness when i palpate and you do have a positive patellar grind test when you stood up i could feel that as we went through there you did say you had that knee pain with squatting but your lachman your anterior and posterior drawer and mcmurray test are all negative bilaterally neurologically and your your your lower extremities your patella and your achilles reflex are symmetrical and that's good so i did review the x-rays of both your knees which shows no fractures or osteoarthritis so based on what you told me and reviewing the mri that you had done before you came in your symptoms are consistent with patellofemoral pain syndrome and this is a really common condition that we see that causes knee knee pain especially in really active young people that's probably why i do n't get it when i'm riding my bike forever and ever now this condition has to do with the way your kneecap moves across along the groove of your thigh bone your femur so for pain i want you to continue to take the ibuprofen or any other anti-inflammatories you know aleve or any of those as you need it to help with the pain now i am going to recommend physical therapy well they will show you a number of lower extremity exercises this is probably one of the best things that you can do and this will help increase your lower extremity strength your mobility and correct any incorrect running mechanics that you might have do you have any questions for me"
+        ]
+      },
+      {
+        "id": "train/D2N014",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Medical Treatment: I will prescribe Lasix 80 mg once a day.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: medical, mg, treatment)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N026",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "She suspected a pinched nerve and completed x-rays of the cervical spine, prescribed gabapentin and prednisone, and referred the patient to us.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: completed, gabapentin, prednisone, prescribed, referred, spine)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N014",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Status post basal cell carcinoma removal.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 17% of the claim's content is found in the closest source text (missing: basal, carcinoma, cell, post, statu)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N066",
+        "section": "PHYSICAL EXAM",
+        "label": "UNSUPPORTED",
+        "text": "General Examination: No JVD.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: examination, general)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N010",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "however, he notes that he just noticed the joint pain when asked.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: asked, however, noticed)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N054",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "Elijah Reyes is a pleasant 45-year-old male who presents to the clinic today for the evaluation of right foot pain.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 30% of the claim's content is found in the closest source text (missing: 45-year-old, clinic, evaluation, foot, male, pleasant)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N023",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "I recommend maintaining current management.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 0% of the claim's content is found in the closest source text (missing: current, maintaining, management, recommend)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N046",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Patient Education and Counseling: I explained to the patient that the typical approach to treating this stage of cancer is surgical intervention followed by adjunct chemotherapy.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 46% of the claim's content is found in the closest source text (missing: approach, education, explained, intervention, surgical, treating)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N062",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "Raymond Taylor is a pleasant 67-year-old male who presents to the clinic today for difficulty swallowing.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 38% of the claim's content is found in the closest source text (missing: 67-year-old, clinic, male, pleasant, taylor)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N052",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "CONTRADICTED",
+        "text": "Negative for vomiting.",
+        "codes": [
+          "NEGATION_CONFLICT"
+        ],
+        "reasons": [
+          "Note negates 'vomiting' but the source affirms it."
+        ],
+        "source": [
+          "Doctor: alright have you noticed any nausea vomiting fever chills"
+        ]
+      },
+      {
+        "id": "train/D2N015",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "UNSUPPORTED",
+        "text": "Endorses palpitations.",
+        "codes": [
+          "FINDING_NOT_IN_SOURCE",
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "'palpitations' is mentioned in the note but never discussed in the source.",
+          "Only 0% of the claim's content is found in the closest source text (missing: endors, palpitation)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N029",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "She has never seen a dermatologist prior to last month.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: never, prior, seen)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N010",
+        "section": "PHYSICAL EXAMINATION",
+        "label": "UNSUPPORTED",
+        "text": "Trace edema in the right lower extremity.\u00df",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: extremity, lower, trace)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N063",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Patient Education and Counseling: We discussed exercises she can do to help her pain and that ff this doesn't help we can consider physical therapy.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 45% of the claim's content is found in the closest source text (missing: consider, counseling, discussed, doesn't, education, ff)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N008",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "UNSUPPORTED",
+        "text": "Gastrointestinal: Denies hematochezia, melena.",
+        "codes": [
+          "FINDING_NOT_IN_SOURCE",
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "'hematochezia' is denied in the note but never discussed in the source.",
+          "'melena' is denied in the note but never discussed in the source.",
+          "Only 0% of the claim's content is found in the closest source text (missing: deny, gastrointestinal, hematochezia, melena)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N059",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Patient Agreements: The patient understands and agrees with the recommended medical treatment plan.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 0% of the claim's content is found in the closest source text (missing: agre, agreement, medical, recommended, treatment, understand)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N031",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "The patient then had a lumpectomy with lymphadenectomy performed on 01/20/2020.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 25% of the claim's content is found in the closest source text (missing: 01/20/2020, lymphadenectomy, performed)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N041",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Patient Education and Counseling: We discussed the importance of achieving a healthy lifestyle and what effects that can have on her diabetes.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 11% of the claim's content is found in the closest source text (missing: achieving, counseling, discussed, education, effect, healthy)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N049",
+        "section": "RESULTS",
+        "label": "UNSUPPORTED",
+        "text": "Previous hemoglobin A1c is reviewed at 7.3.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT",
+          "NUMBER_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "The number 7.3 does not appear anywhere in the source.",
+          "Only 33% of the claim's content is found in the closest source text (missing: previou, reviewed)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N011",
+        "section": "RESULTS",
+        "label": "UNSUPPORTED",
+        "text": "Echocardiogram demonstrates decreased ejection fraction.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: decreased, demonstrat, fraction)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N032",
+        "section": "CURRENT MEDICATIONS",
+        "label": "UNSUPPORTED",
+        "text": "NSAID PRN by mouth.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: mouth, prn)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N039",
+        "section": "VITALS",
+        "label": "UNSUPPORTED",
+        "text": "BP: 169/74.",
+        "codes": [
+          "MEASUREMENT_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "blood pressure 169/74 is not reported in the source."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N030",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "The patient is taking progesterone, which was initially prescribed to support normalization of menstruation, which was effective.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 29% of the claim's content is found in the closest source text (missing: effective, menstruation, normalization, prescribed, support)."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N053",
+        "section": "VITALS",
+        "label": "UNSUPPORTED",
+        "text": "HR: 98.",
+        "codes": [
+          "MEASUREMENT_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "heart rate 98 is not reported in the source."
+        ],
+        "source": []
+      },
+      {
+        "id": "train/D2N055",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Additionally, we discussed avoiding drawing attention to the tic as it may cause Karen to feel self-conscious and increase the severity of the tic.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 42% of the claim's content is found in the closest source text (missing: additionally, avoiding, discussed, drawing, increase, self-consciou)."
+        ],
+        "source": []
+      }
+    ]
+  },
+  "held-out (valid + 3 test sets)": {
+    "backend": "rules",
+    "notes": 140,
+    "sentences": 5711,
+    "flagged": 1748,
+    "flag_rate": 0.306,
+    "contradicted_rate": 0.028,
+    "by_code": {
+      "LOW_LEXICAL_SUPPORT": 1362,
+      "NUMBER_NOT_IN_SOURCE": 206,
+      "NEGATION_CONFLICT": 149,
+      "MEASUREMENT_NOT_IN_SOURCE": 105,
+      "FINDING_NOT_IN_SOURCE": 92,
+      "DEMOGRAPHIC_MISMATCH": 4,
+      "MED_STATUS_CONFLICT": 3,
+      "CERTAINTY_INFLATION": 3,
+      "MEDICATION_NOT_IN_SOURCE": 2,
+      "LATERALITY_CONFLICT": 2
+    },
+    "by_section": {
+      "HISTORY OF PRESENT ILLNESS": {
+        "sentences": 1264,
+        "flag_rate": 0.317
+      },
+      "ASSESSMENT AND PLAN": {
+        "sentences": 1038,
+        "flag_rate": 0.362
+      },
+      "PHYSICAL EXAM": {
+        "sentences": 833,
+        "flag_rate": 0.128
+      },
+      "PLAN": {
+        "sentences": 663,
+        "flag_rate": 0.356
+      },
+      "REVIEW OF SYSTEMS": {
+        "sentences": 372,
+        "flag_rate": 0.524
+      },
+      "RESULTS": {
+        "sentences": 242,
+        "flag_rate": 0.302
+      },
+      "PHYSICAL EXAMINATION": {
+        "sentences": 192,
+        "flag_rate": 0.365
+      },
+      "ASSESSMENT": {
+        "sentences": 190,
+        "flag_rate": 0.142
+      },
+      "VITALS": {
+        "sentences": 131,
+        "flag_rate": 0.695
+      },
+      "CHIEF COMPLAINT": {
+        "sentences": 125,
+        "flag_rate": 0.088
+      },
+      "INSTRUCTIONS": {
+        "sentences": 113,
+        "flag_rate": 0.372
+      },
+      "SOCIAL HISTORY": {
+        "sentences": 93,
+        "flag_rate": 0.258
+      },
+      "PAST HISTORY": {
+        "sentences": 59,
+        "flag_rate": 0.119
+      },
+      "CURRENT MEDICATIONS": {
+        "sentences": 58,
+        "flag_rate": 0.362
+      },
+      "MEDICATIONS": {
+        "sentences": 45,
+        "flag_rate": 0.222
+      },
+      "MEDICAL HISTORY": {
+        "sentences": 44,
+        "flag_rate": 0.227
+      },
+      "FAMILY HISTORY": {
+        "sentences": 39,
+        "flag_rate": 0.256
+      },
+      "HPI": {
+        "sentences": 29,
+        "flag_rate": 0.207
+      },
+      "MSK": {
+        "sentences": 26,
+        "flag_rate": 0.0
+      },
+      "SUBJECTIVE": {
+        "sentences": 20,
+        "flag_rate": 0.25
+      }
+    },
+    "ms_per_note": 20.1,
+    "sample": [
+      {
+        "id": "clef_taskC_test3/D2N206",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "After reviewing the patient's examination and CT scan findings today, we discussed the diagnosis and treatment plan.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: diagnosi, discussed, examination, finding, patient', reviewing)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N134",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "UNSUPPORTED",
+        "text": "Endorses fatigue.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 0% of the claim's content is found in the closest source text (missing: endors, fatigue)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N192",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "CONTRADICTED",
+        "text": "Denies vomiting, diarrhea, and hematochezia.",
+        "codes": [
+          "FINDING_NOT_IN_SOURCE",
+          "NEGATION_CONFLICT"
+        ],
+        "reasons": [
+          "Note negates 'diarrhea' but the source affirms it.",
+          "'hematochezia' is denied in the note but never discussed in the source."
+        ],
+        "source": [
+          "Doctor: okay and how about any diarrhea and any of that or blood in your stool no"
+        ]
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N138",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "She did ingest almonds without issue following our discussion that she could try them.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: discussion, following, ingest, issue)."
+        ],
+        "source": []
+      },
+      {
+        "id": "valid/D2N076",
+        "section": "SOCIAL HISTORY",
+        "label": "UNSUPPORTED",
+        "text": "Patient accompanied to appointment by her mother.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 0% of the claim's content is found in the closest source text (missing: accompanied, appointment, mother)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N112",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "He has also attended physical therapy.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: attended, therapy)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N154",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "After reviewing the patient's examination today, I had a lengthy discussion with the patient regarding his current symptoms.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 0% of the claim's content is found in the closest source text (missing: current, discussion, examination, lengthy, patient', regarding)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N151",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "She notes it radiates medially down her arm as well.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: medially, radiat)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N136",
+        "section": "RESULTS",
+        "label": "UNSUPPORTED",
+        "text": "Interpretation: There are no fractures, dislocations, or other abnormalities.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 0% of the claim's content is found in the closest source text (missing: abnormality, dislocation, fractur, interpretation)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N196",
+        "section": "SOCIAL HISTORY",
+        "label": "UNSUPPORTED",
+        "text": "Patient reports he enjoys playing golf.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 0% of the claim's content is found in the closest source text (missing: enjoy, golf, playing)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N204",
+        "section": "VITALS",
+        "label": "UNSUPPORTED",
+        "text": "Body Temperature: 97.9 degrees F.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT",
+          "MEASUREMENT_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "temperature 36.6111 is not reported in the source.",
+          "Only 33% of the claim's content is found in the closest source text (missing: degre, temperature)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N120",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "Larry Garcia is a pleasant 41-year-old male who presents to the clinic today for the evaluation of back pain.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: 41-year-old, clinic, evaluation, garcia, male, pleasant)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N149",
+        "section": "PHYSICAL EXAM",
+        "label": "UNSUPPORTED",
+        "text": "Examination of Abdomen: Soft.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: abdomen, examination)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N129",
+        "section": "PHYSICAL EXAMINATION",
+        "label": "UNSUPPORTED",
+        "text": "No extra heart sounds.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: extra, sound)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N165",
+        "section": "MEDICAL HISTORY",
+        "label": "UNSUPPORTED",
+        "text": "Patient reports history of an upper extremity fracture when she was in 6th grade.",
+        "codes": [
+          "FINDING_NOT_IN_SOURCE",
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "'fracture' is mentioned in the note but never discussed in the source.",
+          "Only 40% of the claim's content is found in the closest source text (missing: 6th, fracture, upper)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N107",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "Prior to this, he recalls a similar episode approximately 3 years ago in which his symptoms resolved after 1 day.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT",
+          "NUMBER_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "The number 1 does not appear anywhere in the source.",
+          "Only 25% of the claim's content is found in the closest source text (missing: approximately, episode, recall, resolved, similar, symptom)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N153",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "After reviewing the patient's examination and radiographic findings today, I have had a lengthy discussion with the patient in regards to his current symptoms.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 20% of the claim's content is found in the closest source text (missing: current, discussion, examination, lengthy, patient', radiographic)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N091",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "He has been seeing his neurologist on a consistent basis and has been compliant with medication.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: basi, compliant, consistent, seeing)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N116",
+        "section": "VITALS",
+        "label": "UNSUPPORTED",
+        "text": "Blood pressure: 116/84 mm Hg.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT",
+          "MEASUREMENT_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "blood pressure 116/84 is not reported in the source.",
+          "Only 20% of the claim's content is found in the closest source text (missing: 116/84, hg, mm, pressure)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N091",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Medical Treatment: He will continue to follow up with his neurologist and comply with his medication regimen.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 29% of the claim's content is found in the closest source text (missing: comply, follow, medical, regimen, treatment)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N191",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "I have also recommended that the patient take aspirin and nitroglycerin for pain.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: aspirin, nitroglycerin, recommended)."
+        ],
+        "source": []
+      },
+      {
+        "id": "valid/D2N085",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "UNSUPPORTED",
+        "text": "Gastrointestinal: Reports right-sided abdominal pain and nausea.",
+        "codes": [
+          "FINDING_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "'abdominal pain' is mentioned in the note but never discussed in the source."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N171",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "UNSUPPORTED",
+        "text": "Ears, Nose, Mouth and Throat: Endorses nasal congestion form allergies.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: ears, endors, form, mouth, nose, throat)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N198",
+        "section": "RESULTS",
+        "label": "UNSUPPORTED",
+        "text": "Previous CT scan is reviewed and demonstrates evidence of swelling potentially related to glomerulonephritis.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: demonstrat, evidence, previou, related, reviewed, scan)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N111",
+        "section": "VITALS",
+        "label": "UNSUPPORTED",
+        "text": "Blood pressure: 180/80 mmHg",
+        "codes": [
+          "MEASUREMENT_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "blood pressure 180/80 is not reported in the source."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N157",
+        "section": "PHYSICAL EXAM",
+        "label": "UNSUPPORTED",
+        "text": "No wheezes, rales, or rhonchi.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 0% of the claim's content is found in the closest source text (missing: ral, rhonchi, wheez)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N182",
+        "section": "CURRENT MEDICATIONS",
+        "label": "UNSUPPORTED",
+        "text": "MiraLAX as needed by mouth.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: mouth, needed)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N200",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Medical Reasoning: The patient's blood pressure is is elevated.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: elevated, medical, patient', reasoning)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N169",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "CONTRADICTED",
+        "text": "Constitutional: No fevers.",
+        "codes": [
+          "NEGATION_CONFLICT"
+        ],
+        "reasons": [
+          "Note negates 'fevers' but the source affirms it."
+        ],
+        "source": [
+          "Doctor: okay, and have you had any other symptoms? have you had any fever-"
+        ]
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N093",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "UNSUPPORTED",
+        "text": "Respiratory: Denies coughor wheezing.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 0% of the claim's content is found in the closest source text (missing: coughor, deny, respiratory, wheezing)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N121",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "He was advised surgery is typically not needed and that physical therapy will be beneficial for strengthening to prevent future injuries.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 45% of the claim's content is found in the closest source text (missing: advised, beneficial, future, needed, prevent, strengthening)."
+        ],
+        "source": []
+      },
+      {
+        "id": "valid/D2N086",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "He explains that he has been ambulating on the anterior aspect of his foot.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 20% of the claim's content is found in the closest source text (missing: ambulating, anterior, aspect, explain)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N186",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "After reviewing the patient's examination and radiographic findings today, I believe his symptoms are related to a muscle strain due to spinal misalignment.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: believe, examination, finding, patient', radiographic, related)."
+        ],
+        "source": []
+      },
+      {
+        "id": "valid/D2N081",
+        "section": "REVIEW OF SYSTEMS",
+        "label": "CONTRADICTED",
+        "text": "Gastrointestinal: Denies nausea or vomiting",
+        "codes": [
+          "NEGATION_CONFLICT"
+        ],
+        "reasons": [
+          "Note negates 'nausea' but the source affirms it.",
+          "Note negates 'vomiting' but the source affirms it."
+        ],
+        "source": [
+          "Doctor: okay and how about any nausea or vomiting",
+          "Doctor: okay excellent excellent and so right now you're on a combination of two different chemotherapies the cisplestan as well as the eupside and you had your last treatment just a few days ago but you're saying right now you've been able to tolerate the nausea and the fatigue"
+        ]
+      },
+      {
+        "id": "clef_taskC_test3/D2N207",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Medical Treatment: The patient will increase his Lasix from 40 mg a day to 80 mg a day.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT",
+          "NUMBER_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "The number 80 does not appear anywhere in the source.",
+          "Only 40% of the claim's content is found in the closest source text (missing: increase, mg, treatment)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clef_taskC_test3/D2N178",
+        "section": "PLAN",
+        "label": "UNSUPPORTED",
+        "text": "I counselled patient on the signs and symptoms of hypoglycemia, although I don\u2019t think she is at a great risk of hypoglycemia.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 33% of the claim's content is found in the closest source text (missing: although, counselled, don, hypoglycemia, risk, sign)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskB_test1/D2N123",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "I advised the patient to follow up in 1 month for results and any adjustments that may be needed.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: advised, follow, needed)."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N149",
+        "section": "CHIEF COMPLAINT",
+        "label": "UNSUPPORTED",
+        "text": "Shortness of breath with hemoptysis.",
+        "codes": [
+          "FINDING_NOT_IN_SOURCE"
+        ],
+        "reasons": [
+          "'hemoptysis' is mentioned in the note but never discussed in the source."
+        ],
+        "source": []
+      },
+      {
+        "id": "clinicalnlp_taskC_test2/D2N161",
+        "section": "ASSESSMENT AND PLAN",
+        "label": "UNSUPPORTED",
+        "text": "Medical Reasoning: This was uncontrolled prior to his hospital visit.",
+        "codes": [
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "Only 40% of the claim's content is found in the closest source text (missing: prior, reasoning, visit)."
+        ],
+        "source": []
+      },
+      {
+        "id": "valid/D2N086",
+        "section": "HISTORY OF PRESENT ILLNESS",
+        "label": "UNSUPPORTED",
+        "text": "He has experienced shortness of breath with ambulation around the house.",
+        "codes": [
+          "FINDING_NOT_IN_SOURCE",
+          "LOW_LEXICAL_SUPPORT"
+        ],
+        "reasons": [
+          "'shortness of breath' is mentioned in the note but never discussed in the source.",
+          "Only 40% of the claim's content is found in the closest source text (missing: ambulation, dyspnea, experienced)."
+        ],
+        "source": []
+      }
+    ]
+  }
+}

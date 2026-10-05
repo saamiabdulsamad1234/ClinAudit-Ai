@@ -17,3 +17,5 @@ qdrant_data/
 *.jsonl.gz
 mimic*/
 physionet*/
+# ACI-Bench is fetched by `clinaudit aci --download`, not vendored
+data/aci_bench/

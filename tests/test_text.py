@@ -17,7 +17,10 @@ def test_split_newlines_bullets_semicolons_and_offsets():
 
 def test_headers_detected():
     assert is_header("Assessment and Plan:")
+    assert is_header("HISTORY OF PRESENT ILLNESS")
     assert not is_header("Labs: WBC 15.2")
+    assert not is_header("BP 120/80")
+    assert not is_header("COPD.")
 
 
 def test_content_tokens_drop_stopwords_and_numbers():

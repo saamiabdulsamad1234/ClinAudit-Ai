@@ -57,12 +57,19 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--port", type=int, default=8000)
     s.add_argument("--workers", type=int, default=1)
 
-    g = sub.add_parser("generate", help="regenerate the synthetic benchmark")
-    g.add_argument("rest", nargs=argparse.REMAINDER)
-    e = sub.add_parser("eval", help="score backends on the benchmark")
-    e.add_argument("rest", nargs=argparse.REMAINDER)
+    sub.add_parser("generate", help="regenerate the synthetic benchmark")
+    sub.add_parser("eval", help="score backends on the benchmark")
 
-    args = ap.parse_args(argv)
+    sub.add_parser("aci", help="false-alarm check on ACI-Bench clinician notes")
+
+    args, extra = ap.parse_known_args(argv)
+    if extra and args.cmd in ("audit", "serve"):
+        ap.error(f"unrecognized arguments: {' '.join(extra)}")
+    if args.cmd == "aci":
+        from .eval.aci_bench import main as aci_main
+
+        aci_main(extra)
+        return 0
     if args.cmd == "audit":
         return _audit(args)
     if args.cmd == "serve":
@@ -70,11 +77,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "generate":
         from .eval.generate import main as gen_main
 
-        gen_main(args.rest)
+        gen_main(extra)
         return 0
     from .eval.evaluate import main as eval_main
 
-    eval_main(args.rest)
+    eval_main(extra)
     return 0
 
 

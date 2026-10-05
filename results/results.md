@@ -1,9 +1,9 @@
 | split | backend | precision | recall | F1 | FP rate | category acc. | ms/note |
 |---|---|---|---|---|---|---|---|
-| dev | lexical-baseline | 1.000 | 0.324 | 0.490 | 0.000 | 1.000 | 2.45 |
-| dev | rules | 1.000 | 1.000 | 1.000 | 0.000 | 1.000 | 3.23 |
-| test | lexical-baseline | 0.311 | 0.351 | 0.330 | 0.110 | 0.873 | 2.33 |
-| test | rules | 0.490 | 0.996 | 0.657 | 0.147 | 0.991 | 2.29 |
+| dev | lexical-baseline | 1.000 | 0.324 | 0.490 | 0.000 | 1.000 | 2.71 |
+| dev | rules | 1.000 | 1.000 | 1.000 | 0.000 | 1.000 | 2.37 |
+| test | lexical-baseline | 0.311 | 0.351 | 0.330 | 0.110 | 0.873 | 2.38 |
+| test | rules | 0.490 | 0.996 | 0.657 | 0.147 | 0.991 | 2.38 |
 
 Recall by error type:
 

@@ -59,9 +59,13 @@ def _append(spans: list[Span], text: str, start: int, end: int) -> None:
         spans.append(Span(text[s:e], s, e))
 
 
+_CAPS_HEADER = re.compile(r"^\s*[A-Z][A-Z /&,()-]{2,60}$")
+
+
 def is_header(sentence: str) -> bool:
-    """True for section headers like 'Assessment and Plan:' that carry no claim."""
-    return bool(_HEADER.match(sentence))
+    """True for section headers like 'Assessment and Plan:' or 'HISTORY OF PRESENT ILLNESS'."""
+    s = sentence.strip()
+    return bool(_HEADER.match(s)) or (bool(_CAPS_HEADER.match(s)) and len(s.split()) <= 6)
 
 
 def tokenize(text: str) -> list[str]:

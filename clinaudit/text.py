@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .lexicon import STOPWORDS
+from .lexicon import NOTE_FRAMING_WORDS, STOPWORDS
 
 _ABBREVIATIONS = {
     "dr", "mr", "mrs", "ms", "vs", "e.g", "i.e", "approx", "pt", "hx", "st", "no", "q.d", "b.i.d",
@@ -68,6 +68,11 @@ def is_header(sentence: str) -> bool:
     return bool(_HEADER.match(s)) or (bool(_CAPS_HEADER.match(s)) and len(s.split()) <= 6)
 
 
+def is_claim(sentence: str) -> bool:
+    """A checkable statement: not a section header and not a bare list marker like '2.'"""
+    return bool(re.search(r"[A-Za-z]{2}", sentence)) and not is_header(sentence)
+
+
 def tokenize(text: str) -> list[str]:
     return _TOKEN.findall(text.lower())
 
@@ -84,7 +89,7 @@ def content_tokens(text: str) -> list[str]:
     (numbers are checked by the fact extractor, not by lexical overlap)."""
     out = []
     for tok in tokenize(text):
-        if tok in STOPWORDS or len(tok) < 2 or re.fullmatch(r"[\d.]+", tok):
+        if tok in STOPWORDS or tok in NOTE_FRAMING_WORDS or len(tok) < 2 or re.fullmatch(r"[\d.]+", tok):
             continue
         out.append(_stem(tok))
     return out

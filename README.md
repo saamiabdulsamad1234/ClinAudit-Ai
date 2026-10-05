@@ -56,30 +56,33 @@ The `llm` backend sends text to a third party. Do not use it with real patient d
 
 ## Results
 
-Synthetic benchmark in `data/eval/` (`clinaudit generate` reproduces it exactly): 150 cases per split, ~1,800 sentences each, ~12% containing one injected error of ten types.
+### Real clinical language: ACI-Bench
 
-- **dev** uses one phrasing style and was used while building the rules.
-- **test** uses different wording (abbreviations, brand names, hedges like "remains on the differential") and was run once after the rules were frozen.
+[ACI-Bench](https://github.com/wyim/aci-bench) pairs 207 doctor–patient conversations with clinician-written visit notes. Each note is audited against the conversation it was written from. Tuning used the 67 train notes only; the 140 held-out notes were scored once.
+
+| held-out (140 notes, 5,600 sentences) | v2.0.0 | v2.1 |
+|---|---|---|
+| clinician sentences flagged | 30.4% | **13.4%** |
+| flagged as contradicted | 2.8% | **1.2%** |
+| estimated false alarms (hand-checked) | ~23% | **~11%** |
+| planted errors caught (number / negation / other patient's sentence) | 79.8% (79 / 59 / 91) | **85.9%** (94 / 100 / 71) |
+
+v2.1 reads numbers said aloud ("one sixty nine over seventy four" → 169/74), takes a symptom's polarity from the patient's answer to the clinician's question ("any redness?" / "no"), retrieves within long conversation turns, and knows common paraphrases. It now catches more planted errors while raising half as many false alarms, but it misses more invented sentences than before (71% vs 91%) because of a lower lexical threshold.
+
+**Still not usable clinically:** ~11% of sentences are falsely flagged, about 4–5 per note, mostly faithful paraphrases ("light headed" vs "lightheadedness") and approximate numbers ("a couple of years" written as "2 years"). Full protocol, fixes, sweep and hand-check labels: [`results/aci_bench.md`](results/aci_bench.md). Reproduce with `clinaudit aci --download`.
+
+### Synthetic regression benchmark
+
+`data/eval/` (`clinaudit generate` reproduces it exactly): 150 cases per split, ~1,800 sentences each, ~12% with one injected error of ten types. **dev** was used while building the v2.0.0 rules; **test** uses different wording.
 
 | split | backend | precision | recall | F1 | false-positive rate |
 |---|---|---|---|---|---|
-| dev | lexical-overlap baseline | 1.000 | 0.324 | 0.490 | 0.000 |
 | dev | rules | 1.000 | 1.000 | 1.000 | 0.000 |
-| **test** | lexical-overlap baseline | 0.311 | 0.351 | 0.330 | 0.110 |
-| **test** | **rules** | **0.490** | **0.996** | **0.657** | **0.147** |
+| test | lexical-overlap baseline | 0.851 | 0.329 | 0.474 | 0.008 |
+| test | rules v2.0.0 (test run once, rules frozen) | 0.490 | 0.996 | 0.657 | 0.147 |
+| test | rules v2.1 | 0.759 | 0.996 | 0.862 | 0.045 |
 
-How to read this:
-
-- **The dev score is overfit and means nothing on its own.** The test row is the honest number.
-- **Recall holds up.** On new phrasing the rules still caught 224 of 225 injected errors, including every numeric, dose, negation, laterality and medication-status error. A lexical-overlap baseline catches 35%.
-- **Precision does not.** About half of all flags on the test split are false alarms, and 84% of error-free notes get at least one. Almost all come from two places: `LOW_LEXICAL_SUPPORT` firing on faithful paraphrases ("Admission Cr came back at 1.2", "Working diagnosis: cellulitis"), and hedges the lexicon does not know ("X remains on the differential" read as certainty inflation). That paraphrase gap is exactly what the `nli` backend is meant to close; run `clinaudit eval --backends rules nli` to measure it.
-- **The benchmark is synthetic and written by the same author as the rules.** It is a regression test, not evidence of real-world accuracy. Real validation needs clinician-labeled notes.
-
-### Real clinical language (ACI-Bench)
-
-The synthetic numbers above overstate real performance. On 207 clinician-written notes from [ACI-Bench](https://github.com/wyim/aci-bench), audited against the doctor–patient conversation they were written from, the rules backend flags **30% of sentences**. A hand check of 40 random flags found 75% were false alarms, mainly paraphrase (15), numbers spoken as words ("one sixty nine over seventy four", 12) and negation answered across turns ("any redness?" / "no", which wrongly produces *contradictions*). Estimated false-alarm rate: about 22% of sentences. Details and fix priorities: [`results/aci_bench.md`](results/aci_bench.md). Reproduce with `clinaudit aci --download`.
-
-Per-type recall and timing: [`results/results.md`](results/results.md). CI re-runs the benchmark on every push and fails if dev F1, test recall or test precision regress.
+The v2.1 changes were driven by ACI-Bench train, not by this test set, but the test set has been seen, so treat it as a regression check rather than a held-out result. The dev score is overfit by construction. Both splits are synthetic and written by the same author as the rules; they test the logic, not real-world accuracy. CI fails if dev F1, test recall or test precision regress. Per-type recall: [`results/results.md`](results/results.md).
 
 ## Quickstart
 
@@ -89,7 +92,7 @@ pip install -e ".[dev]"
 
 clinaudit audit --source examples/source.txt --note examples/note.txt   # CLI
 clinaudit serve --port 8000                                             # API + UI at http://localhost:8000
-pytest -q                                                               # 59 tests
+pytest -q                                                               # 75 tests
 clinaudit eval                                                          # benchmark
 ```
 
@@ -146,7 +149,9 @@ tests/             unit, API, backend and benchmark-regression tests
 - English only; vocabulary covers common inpatient labs, 36 drugs and 58 findings. Anything outside it is checked only by lexical support (or NLI/LLM).
 - Claims are whole sentences, so one error flags the whole sentence; there is no sub-sentence span.
 - No temporal reasoning: "creatinine 1.4" matches whether the source value is from admission or discharge.
-- Negation detection is a NegEx-style heuristic and will miss some phrasings.
+- Negation detection is a NegEx-style heuristic and will miss some phrasings (e.g. transcripts tokenized as "do n't", or a family member's condition read as the patient's).
+- Approximate language ("a couple of years", "three to four hundreds") is not matched to exact numbers in the note.
+- Question-and-answer negation assumes speaker labels ("Doctor:", "Patient:") and reads only the turn right after the question.
 
 ## Changes from v1
 

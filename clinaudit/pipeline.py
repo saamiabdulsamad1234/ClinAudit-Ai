@@ -9,7 +9,7 @@ from . import __version__
 from .config import Settings
 from .retrieval import SourceIndex
 from .schemas import AuditResponse, AuditSummary, ClaimResult, Label, Severity
-from .text import is_header, split_sentences
+from .text import is_claim, split_sentences
 from .verifiers.rules import ClaimContext, RulesVerifier, Verdict, build_context
 
 
@@ -24,7 +24,7 @@ class InputTooLarge(ValueError):
 
 
 def make_verifier(backend: str, settings: Settings) -> Verifier:
-    rules = RulesVerifier(low_support_threshold=settings.low_support_threshold)
+    rules = RulesVerifier(low_support_threshold=settings.low_support_threshold, local_numbers=settings.local_numbers)
     if backend == "rules":
         return rules
     if backend == "nli":
@@ -64,7 +64,7 @@ class Auditor:
         if claims is not None:
             items = [(c.strip(), None, None) for c in claims if c and c.strip()]
         else:
-            items = [(sp.text, sp.start, sp.end) for sp in split_sentences(note or "") if not is_header(sp.text)]
+            items = [(sp.text, sp.start, sp.end) for sp in split_sentences(note or "") if is_claim(sp.text)]
         if len(items) > s.max_claims:
             raise InputTooLarge(f"note has more than {s.max_claims} claims")
 

@@ -6,11 +6,11 @@
     "claims": 1797,
     "hallucinated": 219,
     "precision": 1.0,
-    "recall": 0.324,
-    "f1": 0.49,
+    "recall": 0.233,
+    "f1": 0.378,
     "false_positive_rate": 0.0,
     "category_accuracy": 1.0,
-    "note_recall": 0.468,
+    "note_recall": 0.341,
     "clean_note_false_alarm_rate": 0.0,
     "recall_by_type": {
       "certainty": 0.0,
@@ -18,7 +18,7 @@
       "dose": 0.0,
       "fabricated_event": 1.0,
       "fabricated_finding": 0.893,
-      "fabricated_med": 1.0,
+      "fabricated_med": 0.333,
       "laterality": 0.0,
       "med_status": 0.0,
       "negation": 0.0,
@@ -36,7 +36,7 @@
       "negation": 13,
       "numeric": 41
     },
-    "ms_per_note": 2.71
+    "ms_per_note": 3.05
   },
   {
     "split": "dev",
@@ -75,7 +75,7 @@
       "negation": 13,
       "numeric": 41
     },
-    "ms_per_note": 2.37
+    "ms_per_note": 2.93
   },
   {
     "split": "test",
@@ -83,13 +83,13 @@
     "cases": 150,
     "claims": 1810,
     "hallucinated": 225,
-    "precision": 0.311,
-    "recall": 0.351,
-    "f1": 0.33,
-    "false_positive_rate": 0.11,
-    "category_accuracy": 0.873,
-    "note_recall": 0.888,
-    "clean_note_false_alarm_rate": 0.72,
+    "precision": 0.851,
+    "recall": 0.329,
+    "f1": 0.474,
+    "false_positive_rate": 0.008,
+    "category_accuracy": 0.932,
+    "note_recall": 0.568,
+    "clean_note_false_alarm_rate": 0.04,
     "recall_by_type": {
       "certainty": 0.0,
       "demographic": 0.0,
@@ -100,7 +100,7 @@
       "laterality": 0.5,
       "med_status": 0.0,
       "negation": 0.0,
-      "numeric": 0.14
+      "numeric": 0.023
     },
     "n_by_type": {
       "certainty": 5,
@@ -114,7 +114,7 @@
       "negation": 13,
       "numeric": 43
     },
-    "ms_per_note": 2.38
+    "ms_per_note": 3.13
   },
   {
     "split": "test",
@@ -122,13 +122,13 @@
     "cases": 150,
     "claims": 1810,
     "hallucinated": 225,
-    "precision": 0.49,
+    "precision": 0.759,
     "recall": 0.996,
-    "f1": 0.657,
-    "false_positive_rate": 0.147,
+    "f1": 0.862,
+    "false_positive_rate": 0.045,
     "category_accuracy": 0.991,
     "note_recall": 1.0,
-    "clean_note_false_alarm_rate": 0.84,
+    "clean_note_false_alarm_rate": 0.4,
     "recall_by_type": {
       "certainty": 1.0,
       "demographic": 1.0,
@@ -153,6 +153,6 @@
       "negation": 13,
       "numeric": 43
     },
-    "ms_per_note": 2.38
+    "ms_per_note": 3.26
   }
 ]

@@ -263,7 +263,7 @@ def _extract_meds(sentence: str, offset: int, facts: Facts, claimed: list) -> No
         )
 
 
-def _scope_before(sentence: str, pos: int, max_tokens: int = 10) -> str:
+def _scope_before(sentence: str, pos: int, max_tokens: int = 20) -> str:
     """Text before `pos` that is still in the same negation scope."""
     head = sentence[:pos]
     cut = max(head.rfind("."), head.rfind(";"), head.rfind(":"))

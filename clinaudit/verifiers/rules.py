@@ -9,9 +9,11 @@ best-matching source sentences.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
-from ..facts import Facts, Measurement, extract
+from ..facts import Facts, Measurement, extract, normalize_number
+from ..normalize import normalize
 from ..retrieval import SourceIndex, canonical_tokens
 from ..schemas import Evidence, Reason, ReasonCode, Severity, SourceSpan
 
@@ -33,13 +35,14 @@ class Verdict:
 
 
 def build_context(claim: str, offset: int, index: SourceIndex, k: int = 3) -> ClaimContext:
-    tokens = canonical_tokens(claim)
+    norm = normalize(claim)
+    tokens = canonical_tokens(norm)
     hits = index.top_k(tokens, k=k)
     evidence = [Evidence(text=s.text, start=s.start, end=s.end, score=round(score, 3)) for s, score, _ in hits]
     ev_tokens: set[str] = set()
     for _, _, toks in hits:
         ev_tokens.update(toks)
-    return ClaimContext(claim, offset, extract(claim), tokens, evidence, ev_tokens)
+    return ClaimContext(claim, offset, extract(norm), tokens, evidence, ev_tokens)
 
 
 def _spans(items, index: SourceIndex) -> list[SourceSpan]:
@@ -70,6 +73,10 @@ def _values_match(a: Measurement, b: Measurement) -> bool:
     return True
 
 
+def _numbers_in(text: str) -> set[str]:
+    return {normalize_number(n) for n in re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?!\d|\.\d)", normalize(text))}
+
+
 def _fmt(m: Measurement) -> str:
     return "/".join(f"{v:g}" for v in m.value)
 
@@ -77,8 +84,10 @@ def _fmt(m: Measurement) -> str:
 class RulesVerifier:
     name = "rules"
 
-    def __init__(self, low_support_threshold: float = 0.5, min_tokens_for_support: int = 2):
+    def __init__(self, low_support_threshold: float = 0.5, min_tokens_for_support: int = 2,
+                 local_numbers: bool = False):
         self.low_support_threshold = low_support_threshold
+        self.local_numbers = local_numbers
         self.min_tokens_for_support = min_tokens_for_support
 
     def verify(self, ctx: ClaimContext, index: SourceIndex) -> Verdict:
@@ -125,11 +134,14 @@ class RulesVerifier:
         # --- findings / negation ---------------------------------------------
         for f in ctx.facts.findings:
             candidates = src["find"].get(f.name, [])
-            pols = {c.polarity for c in candidates}
+            # "asked" = raised in a question whose answer we could not read: discussed, polarity unknown.
+            pols = {c.polarity for c in candidates} - {"asked"}
             if not candidates:
                 what = "denied" if f.polarity == "negated" else "mentioned"
                 add(ReasonCode.FINDING_NOT_IN_SOURCE, Severity.UNSUPPORTED,
                     f"'{f.text}' is {what} in the note but never discussed in the source.", f.text)
+            elif not pols:
+                continue
             elif f.polarity == "affirmed" and pols == {"negated"}:
                 add(ReasonCode.NEGATION_CONFLICT, Severity.CONTRADICTION,
                     f"Note affirms '{f.text}' but the source negates it.", f.text, candidates)
@@ -158,10 +170,17 @@ class RulesVerifier:
                     f"Note gives {d.kind} {d.value}; source gives {', '.join(sorted(values))}.", d.text, candidates)
 
         # --- other numbers ------------------------------------------------------
+        local = None
         for num, _, _ in ctx.facts.numbers:
             if num not in index.numbers:
                 add(ReasonCode.NUMBER_NOT_IN_SOURCE, Severity.UNSUPPORTED,
                     f"The number {num} does not appear anywhere in the source.", num)
+            elif self.local_numbers:
+                if local is None:
+                    local = _numbers_in(" ".join(e.text for e in ctx.evidence))
+                if num not in local:
+                    add(ReasonCode.NUMBER_NOT_IN_SOURCE, Severity.UNSUPPORTED,
+                        f"The number {num} is not in the source passages that match this claim.", num)
 
         # --- lexical grounding --------------------------------------------------
         claim_set = set(ctx.tokens)

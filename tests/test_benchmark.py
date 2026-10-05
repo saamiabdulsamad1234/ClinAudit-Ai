@@ -22,4 +22,4 @@ def test_rules_do_not_regress():
     test = evaluate(load(DATA / "test.jsonl"), auditor)
     assert dev["f1"] >= 0.98
     assert test["recall"] >= 0.95
-    assert test["precision"] >= 0.45
+    assert test["precision"] >= 0.7

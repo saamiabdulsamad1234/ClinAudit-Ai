@@ -16,8 +16,10 @@ class Settings(BaseSettings):
     allowed_backends: list[str] = Field(default_factory=lambda: ["rules", "nli", "llm"])
 
     # Rules
-    low_support_threshold: float = Field(0.5, ge=0, le=1)
-    evidence_k: int = Field(3, ge=1, le=10)
+    # Tuned on the ACI-Bench train split only (see results/aci_bench.md).
+    low_support_threshold: float = Field(0.3, ge=0, le=1)
+    evidence_k: int = Field(5, ge=1, le=10)
+    local_numbers: bool = Field(True, description="Numbers must appear in the passages matching the claim")
 
     # NLI
     nli_model: str = "cross-encoder/nli-deberta-v3-base"

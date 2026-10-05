@@ -182,7 +182,7 @@ UNCERTAIN_PRE = [
 SCOPE_TERMINATORS = [
     "but", "however", "although", "though", "except", "aside from", "reports", "reported", "endorses",
     "complains", "admits", "presents", "presented", "positive for", "notable for", "significant for",
-    "remarkable for", "with", "and has", "who has", "which", "that",
+    "remarkable for", "and has", "who has", "which", "that",
 ]
 
 # ---------------------------------------------------------------------------
@@ -234,5 +234,49 @@ STOPWORDS = frozenset(
     reports reported reporting states stated stating per given due well remains remained
     level levels value values result results showed shows show revealed reveals demonstrated
     plan plans assessment continue continued will which recent recently
+    """.split()
+)
+
+# ---------------------------------------------------------------------------
+# Paraphrase synonyms used only for lexical matching (not fact extraction):
+# notes abbreviate what conversations spell out.
+# ---------------------------------------------------------------------------
+SYNONYMS: dict[str, list[str]] = {
+    "as needed": ["as needed", "prn", "p.r.n."],
+    "twice daily": ["twice a day", "twice daily", "two times a day", "bid", "b.i.d."],
+    "three times daily": ["three times a day", "three times daily", "tid", "t.i.d."],
+    "once daily": ["once a day", "once daily", "every day", "qd", "daily"],
+    "by mouth": ["by mouth", "orally", "po", "p.o."],
+    "x-ray": ["x-rays", "x-ray", "xrays", "xray", "x ray", "radiographs", "radiograph"],
+    "echocardiogram": ["echocardiogram", "echo", "cardiac ultrasound"],
+    "ejection fraction": ["pumping function", "pump function"],
+    "ekg": ["electrocardiogram", "ekg", "ecg"],
+    "ct": ["cat scan", "ct scan", "ct"],
+    "tender": ["tenderness to palpation", "tenderness", "tender", "ttp"],
+    "nontender": ["non-tender", "non tender", "nontender", "not tender"],
+    "follow up": ["follow-up", "follow up", "followup", "f/u", "come back", "see you back"],
+    "rales": ["rales", "crackles"],
+    "wheezing": ["wheezes", "wheezing", "wheeze"],
+    "jvd": ["jugular venous distention", "jugular venous distension", "jvd"],
+    "nsaid": ["anti-inflammatories", "anti-inflammatory", "nsaids", "nsaid"],
+    "range of motion": ["range of motion", "rom"],
+    "status post": ["status post", "s/p"],
+    "bloodwork": ["blood work", "bloodwork", "lab work", "labs", "blood tests", "blood drawn", "blood test"],
+    "urination": ["urination", "urinating", "peeing", "pee"],
+    "fracture": ["fractures", "fracture", "broken", "break"],
+    "physical therapy": ["physical therapy", "physiotherapy"],
+}
+
+# Words clinicians use to frame a note ("Medical Reasoning:", "We discussed...",
+# "The patient understands and agrees...") rather than to state a fact.
+NOTE_FRAMING_WORDS = frozenset(
+    """
+    medical treatment treatments reasoning discussed discussion discuss recommended recommend recommends
+    counseling counseled education educated agree agrees agreed agreement understand understands understood
+    patient's examination exam examined endorses endorse endorsed denies deny denied current currently option options
+    clinic pleasant evaluation evaluated advised advise lengthy finding findings however symptom symptoms
+    additional additionally importance nature encouraged encourage regarding explained explain detail details
+    constitutional respiratory cardiovascular gastrointestinal genitourinary neurological psychiatric musculoskeletal
+    heent integumentary review reviewed systems
     """.split()
 )

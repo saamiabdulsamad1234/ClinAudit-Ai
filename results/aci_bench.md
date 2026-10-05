@@ -2,44 +2,67 @@
 
 **Data.** ACI-Bench (Yim et al., *Scientific Data* 2023, CC BY 4.0): 207 doctor–patient conversations, each with a clinician-written visit note. The conversation is the source; the clinician note is audited against it. Reproduce with `clinaudit aci --download --sample 40`.
 
-**Why this measures false alarms.** Clinician notes are written from the conversation, so most of their sentences should pass. Every flag is either a false alarm or a note detail that really is not in the transcript.
+**Protocol.** All tuning used the 67 `train` notes only. The 140 held-out notes (`valid` + the three test sets) were scored once with the frozen v2.1 rules. That run exposed one segmentation bug, fixed afterwards; both numbers are reported below.
 
-## Flag rate on clinician notes (rules backend, v2.0.0, unchanged)
+**Two measurements.**
+1. *Flag rate on clinician notes.* These notes are mostly faithful, so the flag rate is an upper bound on false alarms. Hand checks of random flags estimate the true share.
+2. *Injected-error recall.* In every note, three errors are planted: a sentence copied from another patient's note (**foreign**), a number the transcript contains changed to a different value (**number**), and a denial of a symptom the transcript negates flipped to an affirmation (**negation**). Both versions are scored on the identical injected set.
 
-| split | notes | sentences | flagged | flagged as contradicted |
+## Results on the 140 held-out notes
+
+| | v2.0.0 | v2.1 |
+|---|---|---|
+| clinician sentences flagged | 30.4% | **13.4%** |
+| flagged as *contradicted* | 2.8% | **1.2%** |
+| est. false alarms (flags × hand-checked false-alarm share) | ~23% | **~11%** |
+| injected errors caught, overall | 79.8% | **85.9%** |
+| · changed numbers | 79.1% | **94.2%** |
+| · flipped negations | 58.8% | **100%** |
+| · sentences from another patient | **90.7%** | 70.7% |
+
+Train split (used for tuning): flag rate 29.6% → 12.6%, injected recall 70.5% → 88.6%.
+
+The held-out flag rate as first scored with the frozen rules was 15.3%. That run showed bare list markers ("2.") being audited as sentences; skipping them gives the 13.4% above. Two caveats on the injected set: negation errors were planted only where v2.1's extractor sees a negated finding, and number errors only where its normalizer sees the number in the transcript, so both favour v2.1 somewhat. The v2.0.0 false-alarm share (75%) comes from a hand check on train; the v2.1 share (81%) from one on held-out.
+
+## What changed in v2.1
+
+| fix | why |
+|---|---|
+| spoken numbers → digits ("one sixty nine over seventy four" → 169/74, "seven. one" → 7.1, "twenty eighteen" → 2018, "milligrams" → mg, "1,000" → 1000) | numbers were the second-largest false-alarm cause |
+| question-and-answer negation: a symptom named in the clinician's closing question takes its polarity from the patient's answer ("any redness?" / "no" → negated; unclear answer → "asked") | caused most false *contradictions* |
+| long conversation turns split into 30-word windows for retrieval | the right passage was ranked below short turns |
+| paraphrase synonyms (prn ↔ as needed, crackles ↔ rales, x-ray ↔ radiograph…); note-framing words ignored ("Medical Reasoning:", "We discussed…") | paraphrase was the largest false-alarm cause |
+| numbers must appear in the passages that match the claim, not anywhere in the transcript | a long conversation contains most small numbers somewhere |
+| lexical-support threshold 0.5 → 0.3, evidence passages 3 → 5 | chosen on train from the sweep below |
+
+Train-split sweep (before the list-marker fix):
+
+| threshold | numbers checked locally | passages | flag rate | injected recall |
 |---|---|---|---|---|
-| dev (train) | 67 | 2,695 | 29.8% | 2.6% |
-| held-out (valid + 3 test sets) | 140 | 5,711 | 30.6% | 2.8% |
+| 0.5 | no | 3 | 18.6% | 84.3% |
+| 0.4 | yes | 3 | 18.6% | 90.4% |
+| 0.3 | no | 5 | 10.7% | 80.1% |
+| **0.3** | **yes** | **5** | **13.9%** | **88.6%** |
 
-On the synthetic test set the false-positive rate was 14.7%. Real conversational language roughly doubles it.
+The trade-off is explicit: the lower threshold is why fewer foreign sentences are caught. A paraphrase-aware backend (NLI or an LLM judge) is the way to get both back.
 
-## What the flags actually are
+## What the remaining flags are
 
-A random sample of 40 flags from the dev split was checked by hand against the full transcript (one reviewer, not a clinician; labels in `aci_bench_adjudication.jsonl`):
+40 random held-out flags from the frozen run were checked by hand against the full transcripts (one reviewer, not a clinician; labels in `aci_bench_adjudication_heldout.jsonl`). 8 were bare list markers, since fixed. Of the other 32:
 
 | verdict | count |
 |---|---|
-| false alarm (the note is supported by the transcript) | 30 (75%) |
-| correct flag (the detail is not in the transcript) | 8 (20%) |
-| uncertain | 2 |
+| false alarm | 26 (81%) |
+| correct flag (date or exam detail not in the transcript) | 2 |
+| exam template expansion ("lungs are clear" written as "No wheezes, rales, or rhonchi") | 3 |
+| could not locate | 1 |
 
-Of the 8 correct flags, 4 were clinical content never discussed (e.g. "Denies weight loss", "Endorses palpitations"), 2 were age/name pulled from the chart, and 2 were boilerplate ("The patient understands and agrees with the plan").
+False-alarm causes: paraphrase or retrieval (12: "light headed" vs "lightheadedness", "hurt yourself or anyone else" vs "suicidal and homicidal ideation", "belly pain" vs "abdominal pain"), approximate or garbled numbers (8: "a couple of years" written as "2 years", "three to four hundreds", transcription errors like "150 over 7 over 90"), negation tokenized as "do n't" (2), loosely phrased vitals ("you're 97.8", "is fine at 118/77", 2), a misspelling ("asprin", 1), history vs current episode (1).
 
-Estimated true false-alarm rate on real notes: roughly 0.75 × 30% ≈ **22% of sentences**. Small sample: treat as ±7 points.
-
-## Root causes of the 30 false alarms
-
-| cause | count | example |
-|---|---|---|
-| paraphrase or retrieval miss | 15 | note "No JVD" vs "your neck exam has no jvd"; long turns ranked low by BM25 |
-| spoken numbers and dates | 12 | "one sixty nine over seventy four", "seven. one", "twenty eighteen", "10-10 20-20" |
-| question-and-answer negation | 2 | Doctor: "any redness or swelling?" Patient: "no" → note "Denies redness" flagged as a contradiction |
-| unit spelled out | 1 | "80 milligrams" |
-
-The question-and-answer problem is the most serious one because it produces **contradictions**, the high-severity label: across the whole dev split, 72 of 105 negation-conflict findings (a sentence can have several) trace back to the doctor's question rather than the answer. All 8 laterality and dose contradictions in the dev split also looked like false alarms on inspection (e.g. "bilateral breast incisions" vs a mention of one breast, or a left-ankle history vs a right-foot injury).
+The same check on v2.0.0 (40 flags from train, `aci_bench_adjudication.jsonl`) found 30 false alarms: paraphrase (15), spoken numbers (12), question-and-answer negation (2), a spelled-out unit (1).
 
 ## What this means
 
-- The fact checks that worked on synthetic data (numbers, negation) are exactly what break on transcripts, because conversations say numbers in words and negate by answering questions.
-- At ~22% false alarms per sentence, a 40-sentence note gets about 9 false flags. Nobody would use that.
-- Fixes, in order of impact: spoken-number normalization, question/answer-aware negation, sentence-level retrieval on long turns, then the NLI backend for paraphrase. Develop on train, report on the held-out splits only.
+- False alarms roughly halved, and false contradictions (the label a clinician would act on) fell from 2.8% to 1.2% of sentences, while catching more injected errors overall.
+- ~11% of sentences falsely flagged is still 4–5 false flags on a 40-sentence note: better, not yet usable.
+- What is left is mostly paraphrase and approximate language, which rules and synonym lists will not solve. Next: measure the NLI backend on this setup, fix "do n't" and loose vitals phrasing, then get a clinician to label a sample so these estimates stop resting on one reviewer.

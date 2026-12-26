@@ -1,5 +1,7 @@
 # ClinAudit
 
+[![CI](https://github.com/saamiabdulsamad1234/ClinAudit-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/saamiabdulsamad1234/ClinAudit-AI/actions/workflows/ci.yml)
+
 Checks an AI-generated clinical note against the source record, sentence by sentence, and flags what the record **contradicts** or **does not support**, with the source sentence that shows why.
 
 ```
@@ -23,6 +25,16 @@ ok SUPPORTED    HR 112 and SpO2 91% on room air.
 > **Research prototype.** Flags are prompts for human review, not clinical decisions. Not validated on real clinical notes. Do not use for patient care.
 
 ## How it works
+
+```mermaid
+flowchart LR
+  N[AI-written note] --> C[Split into claims]
+  S[Source record] --> I[BM25 index + extracted facts]
+  C --> V{Verify each claim}
+  I --> V
+  V -->|rules| R[Label, reason, source sentence]
+  V -.->|optional NLI or LLM| R
+```
 
 1. **Split** the note into claims (sentence/bullet/semicolon level; section headers skipped).
 2. **Index** the source: sentences, BM25 over synonym-normalized tokens ("SOB" → dyspnea, "Lasix" → furosemide, "Cr" → creatinine), and the source's facts.
@@ -82,6 +94,13 @@ v2.1 reads numbers said aloud ("one sixty nine over seventy four" → 169/74), t
 | test | rules v2.0.0 (test run once, rules frozen) | 0.490 | 0.996 | 0.657 | 0.147 |
 | test | rules v2.1 | 0.759 | 0.996 | 0.862 | 0.045 |
 
+Confusion matrix, test split, rules v2.1:
+
+| | flagged | passed |
+|---|---|---|
+| **sentence has an injected error** | 224 | 1 |
+| **sentence is faithful** | 71 | 1514 |
+
 The v2.1 changes were driven by ACI-Bench train, not by this test set, but the test set has been seen, so treat it as a regression check rather than a held-out result. The dev score is overfit by construction. Both splits are synthetic and written by the same author as the rules; they test the logic, not real-world accuracy. CI fails if dev F1, test recall or test precision regress. Per-type recall: [`results/results.md`](results/results.md).
 
 ## Quickstart
@@ -101,6 +120,8 @@ Docker:
 ```bash
 docker compose up --build        # http://localhost:8000
 ```
+
+Hosted demo: [`render.yaml`](render.yaml) deploys the container on Render (New > Blueprint > this repo). Do not paste real patient data into a public instance.
 
 ## API
 
@@ -159,4 +180,4 @@ v1 (FactGuard) returned a veto from a hardcoded `creatinine > 1.5` rule, fell ba
 
 ## License
 
-See [LICENSE.md](LICENSE.md).
+MIT. See [LICENSE.md](LICENSE.md).

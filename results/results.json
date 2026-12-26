@@ -5,6 +5,12 @@
     "cases": 150,
     "claims": 1797,
     "hallucinated": 219,
+    "confusion_matrix": {
+      "tp": 51,
+      "fp": 0,
+      "fn": 168,
+      "tn": 1578
+    },
     "precision": 1.0,
     "recall": 0.233,
     "f1": 0.378,
@@ -36,7 +42,7 @@
       "negation": 13,
       "numeric": 41
     },
-    "ms_per_note": 3.05
+    "ms_per_note": 2.66
   },
   {
     "split": "dev",
@@ -44,6 +50,12 @@
     "cases": 150,
     "claims": 1797,
     "hallucinated": 219,
+    "confusion_matrix": {
+      "tp": 219,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1578
+    },
     "precision": 1.0,
     "recall": 1.0,
     "f1": 1.0,
@@ -75,7 +87,7 @@
       "negation": 13,
       "numeric": 41
     },
-    "ms_per_note": 2.93
+    "ms_per_note": 2.65
   },
   {
     "split": "test",
@@ -83,6 +95,12 @@
     "cases": 150,
     "claims": 1810,
     "hallucinated": 225,
+    "confusion_matrix": {
+      "tp": 74,
+      "fp": 13,
+      "fn": 151,
+      "tn": 1572
+    },
     "precision": 0.851,
     "recall": 0.329,
     "f1": 0.474,
@@ -114,7 +132,7 @@
       "negation": 13,
       "numeric": 43
     },
-    "ms_per_note": 3.13
+    "ms_per_note": 2.63
   },
   {
     "split": "test",
@@ -122,6 +140,12 @@
     "cases": 150,
     "claims": 1810,
     "hallucinated": 225,
+    "confusion_matrix": {
+      "tp": 224,
+      "fp": 71,
+      "fn": 1,
+      "tn": 1514
+    },
     "precision": 0.759,
     "recall": 0.996,
     "f1": 0.862,
@@ -153,6 +177,6 @@
       "negation": 13,
       "numeric": 43
     },
-    "ms_per_note": 3.26
+    "ms_per_note": 2.6
   }
 ]

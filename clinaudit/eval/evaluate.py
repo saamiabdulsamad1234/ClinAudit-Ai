@@ -87,6 +87,7 @@ def evaluate(cases: list[dict], auditor: Auditor, collect_errors: int = 0) -> di
         "cases": len(cases),
         "claims": tp + fp + fn + tn,
         "hallucinated": tp + fn,
+        "confusion_matrix": {"tp": tp, "fp": fp, "fn": fn, "tn": tn},
         "precision": round(prec, 3),
         "recall": round(rec, 3),
         "f1": round(f1, 3),
@@ -107,6 +108,12 @@ def to_markdown(results: list[tuple[str, dict]]) -> str:
     for split, r in results:
         lines.append(f"| {split} | {r['backend']} | {r['precision']:.3f} | {r['recall']:.3f} | {r['f1']:.3f} | "
                      f"{r['false_positive_rate']:.3f} | {r['category_accuracy']:.3f} | {r['ms_per_note']} |")
+    lines += ["", "Confusion matrix (sentences; positive = has an injected error):", "",
+              "| split | backend | errors flagged (TP) | errors missed (FN) | faithful flagged (FP) | faithful passed (TN) |",
+              "|---|---|---|---|---|---|"]
+    for split, r in results:
+        m = r["confusion_matrix"]
+        lines.append(f"| {split} | {r['backend']} | {m['tp']} | {m['fn']} | {m['fp']} | {m['tn']} |")
     types = sorted({t for _, r in results for t in r["recall_by_type"]})
     lines += ["", "Recall by error type:", "", "| split | backend | " + " | ".join(types) + " |",
               "|---|---|" + "---|" * len(types)]

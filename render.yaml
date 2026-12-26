@@ -1,0 +1,12 @@
+# Render blueprint: New > Blueprint > pick this repo. Serves the browser UI at /.
+services:
+  - type: web
+    name: clinaudit
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: CLINAUDIT_BACKEND
+        value: rules
